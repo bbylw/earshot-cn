@@ -48,6 +48,7 @@ pip install "earshot @ git+https://github.com/Leonxlnx/earshot"   # 工具本体
 - [历史](#history)、[仓库地图](#repo-map)、[许可](#licence)
 
 <a id="install"></a>
+
 ## 安装
 
 需要 Python 3.10 或更新版本，只用 CPU，不用 GPU。只有写出 ogg、mp3、m4a 和 webm 时（wav 和 flac 不需要它）以及读取视频时，才需要 PATH 上有 ffmpeg。
@@ -63,14 +64,14 @@ earshot make "a soft success sound" -o success.wav
 
 聆听、测量和绘图随附加包（extras）提供，写在方括号里（可以同时装几个：`earshot[listen,mcp]`）：
 
-| 附加包 | 带来什么 | 用来做什么 |
-|---|---|---|
-| `mcp` | MCP SDK | `earshot mcp`、MCP 服务器和插件 |
-| `listen` | torch、transformers、librosa；两个聆听模型（下载约 1.1 GB，占盘约 2.2 GB）在首次使用时下载 | `describe`、`match`、`rank`、`find`、`compare`、`ab`、`realness`、`timeline`、`critique`、`profile`、`make --listen`，以及 `build` 的耳朵 |
-| `measure` | librosa | 不加载模型时的 `measure` 和 `find` |
-| `images` | matplotlib、pillow | `sheet`、`gallery`、视频的帧与图表 |
-| `llm` | requests | 可选的 Gemini 点评（`earshot llm`，用你自己的 API 密钥） |
-| `all` | 以上全部附加包 | |
+| 附加包    | 带来什么                                                                                   | 用来做什么                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `mcp`     | MCP SDK                                                                                    | `earshot mcp`、MCP 服务器和插件                                                                                                           |
+| `listen`  | torch、transformers、librosa；两个聆听模型（下载约 1.1 GB，占盘约 2.2 GB）在首次使用时下载 | `describe`、`match`、`rank`、`find`、`compare`、`ab`、`realness`、`timeline`、`critique`、`profile`、`make --listen`，以及 `build` 的耳朵 |
+| `measure` | librosa                                                                                    | 不加载模型时的 `measure` 和 `find`                                                                                                        |
+| `images`  | matplotlib、pillow                                                                         | `sheet`、`gallery`、视频的帧与图表                                                                                                        |
+| `llm`     | requests                                                                                   | 可选的 Gemini 点评（`earshot llm`，用你自己的 API 密钥）                                                                                  |
+| `all`     | 以上全部附加包                                                                             |                                                                                                                                           |
 
 如果某个调用需要某个尚未安装的附加包，它会用一句话停下：点名缺少的包，并给出补上它的 `pip install` 命令；`earshot doctor` 会列出已经装了什么。默认源里的 torch 在 Linux 上很大（会带上 CUDA），CPU 版本要小得多：
 
@@ -103,6 +104,7 @@ python -m venv .venv
 **设置**（环境变量）：`EARSHOT_THREADS`（torch 的 CPU 线程数，默认 min(4, 核数/2)；除非设置了 `OPENBLAS_NUM_THREADS`，CLI 和 MCP 服务器也会把 numpy 与 scipy 的 OpenBLAS 限制在这个数上）、`EARSHOT_HOME`（缓存根目录）、`EARSHOT_PRECISION`（默认 `bf16`，只在原生支持 bf16 的 CPU 上使用，例如 AVX512-BF16 或 AMX，其他地方一律用 fp32；`fp32` 强制使用 fp32）、`EARSHOT_CLAP` / `EARSHOT_AST`（另一个 Hub 模型 id，或一个带 `config.json` 与 `model.safetensors` 的本地模型目录，按原样从磁盘加载）以及 `EARSHOT_CLAP_REVISION` / `EARSHOT_AST_REVISION`（另一个 Hub 版本；只接受 safetensors 权重）。`earshot doctor` 报告版本与缓存里有什么；加上 `--load` 还会报告实际加载了什么。
 
 <a id="make-sounds"></a>
+
 ## 制作声音
 
 `earshot make` 读请求、给目录排序、为最佳设计渲染一个新版本，不用模型就能检查它（点击声、截断的尾音、削波、直流偏移），然后写入文件。它不加载模型，一个单声只要几秒。
@@ -120,48 +122,51 @@ also: fire/large, fire/small, fire/whoosh
 每个文件的第一行就是结果：选中的设计、长度、最响的时刻在哪里（`peak at`）、响度、循环的话标 `seamless loop`、`clean` 或检查发现了什么，以及决定了这次选择的词。`also` 给出三个备选，想换用 `--sound ID` 指定。请求点名了目录里没有的东西时，它仍然会给出文件，并在回答里明说：`earshot makes no fire alarm; timer/done is only the nearest sound it has`，同时给出三个起点，以及能造出它的 `earshot build` 命令。像 `not followed`、`not in this sound` 和 `not understood` 这样的行，会指出请求里有哪些要求是这段声音做不到的。每一行与每个选项见：[docs/MAKE.md](https://github.com/Leonxlnx/earshot/blob/main/docs/MAKE.md)。
 
 <a id="how-to-ask"></a>
+
 ### 怎么提要求
 
 先说出事物、任务或声音的名字；再补上感受、材质和数字。
 
-| 请求里的词 | 它们做什么 | 例子 |
-|---|---|---|
-| 事物、任务或声音 | 选择设计：东西（"a light switch"、"a cork"）、任务（"success"、"coin pickup"、"toggle"）和声音（"chime"、"whoosh"、"rain"） | `"a notification"` -> `notify/knock` |
-| 感受 | 落在八条共享轴上的偏移：明亮、坚硬、余韵、体量、空间、宽度、能量、动势 | `"a much bigger, darker whoosh"`：size +0.84，bright -0.6 |
-| 否定与比较 | "not harsh"、"not too loud"、"the opposite of a success sound"、"like a ..." | `"the opposite of a success sound"` -> `error/knock` |
-| 表面或地点 | "on" 或 "in" 后面是声音发生的位置；没有这个表面，就取最近的并明说 | `"rain on a tarp"` -> `rain/tent`，"the nearest surface" |
-| 一次事件或整套动作 | 复数、动作词、次数或时长会播放人做的那套动作；单数或 "a single" 只播一次 | `"footsteps on gravel"`（一段行走）、`"a footstep on gravel"`（一步）、`"three knocks"` |
-| 音色 | 当请求要音乐时，用哪个乐器来演奏有音高的声音 | `"a notification on a harp"`、`"a kalimba note in E"` |
-| 材质 | 决定有音高声音的音色（木质：马林巴）并影响排序；"8-bit"、"retro"、"chiptune" 只允许芯片音 | `"8-bit coin pickup"` -> `coin/chip` |
-| 数字 | 长度、间隔、音高、调性、几个版本、几次事件 | `"400 ms"`、`"200 ms apart"`、`"in D minor"`、`"three variations"` |
-| 循环与否 | 环境声默认循环；"no loop" 或 `--no-loop` 只渲染一次并加淡入淡出 | `"rain on a tent, no loop"` |
+| 请求里的词         | 它们做什么                                                                                                                  | 例子                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 事物、任务或声音   | 选择设计：东西（"a light switch"、"a cork"）、任务（"success"、"coin pickup"、"toggle"）和声音（"chime"、"whoosh"、"rain"） | `"a notification"` -> `notify/knock`                                                    |
+| 感受               | 落在八条共享轴上的偏移：明亮、坚硬、余韵、体量、空间、宽度、能量、动势                                                      | `"a much bigger, darker whoosh"`：size +0.84，bright -0.6                               |
+| 否定与比较         | "not harsh"、"not too loud"、"the opposite of a success sound"、"like a ..."                                                | `"the opposite of a success sound"` -> `error/knock`                                    |
+| 表面或地点         | "on" 或 "in" 后面是声音发生的位置；没有这个表面，就取最近的并明说                                                           | `"rain on a tarp"` -> `rain/tent`，"the nearest surface"                                |
+| 一次事件或整套动作 | 复数、动作词、次数或时长会播放人做的那套动作；单数或 "a single" 只播一次                                                    | `"footsteps on gravel"`（一段行走）、`"a footstep on gravel"`（一步）、`"three knocks"` |
+| 音色               | 当请求要音乐时，用哪个乐器来演奏有音高的声音                                                                                | `"a notification on a harp"`、`"a kalimba note in E"`                                   |
+| 材质               | 决定有音高声音的音色（木质：马林巴）并影响排序；"8-bit"、"retro"、"chiptune" 只允许芯片音                                   | `"8-bit coin pickup"` -> `coin/chip`                                                    |
+| 数字               | 长度、间隔、音高、调性、几个版本、几次事件                                                                                  | `"400 ms"`、`"200 ms apart"`、`"in D minor"`、`"three variations"`                      |
+| 循环与否           | 环境声默认循环；"no loop" 或 `--no-loop` 只渲染一次并加淡入淡出                                                             | `"rain on a tent, no loop"`                                                             |
 
 时刻可以跟在声音后面（"a soft thump when the pricing card settles"）；地点或产品的词（"in my running app, a success sound"）不参与选择。德语请求通过一张常用声音词表读取（"Regen auf Holz" 读作雨打木头）；其他语言会得到 "write it in English"。选项优先于文字：`--pitch`、`--dur`、`--voice`、`--events`、`--lufs` 以及各条轴 `--bright` ... `--motion`（每条取 -1 到 1），还有 `--sound ID` 直接按名字取一个设计。想微调，就用形容词再问一次（"softer"、"drier"、"longer"），而不是去翻目录。
 
 <a id="what-it-can-make"></a>
+
 ### 它能做什么
 
 `earshot sounds` 列出每一个设计（`--search`、`--domain`、`--family` 可以缩小范围）。id 写作 `family/name`：先是这个声音是什么，再是它的性格。
 
-| 分组 | 设计数 | 怎么做出来 | 例子 |
-|---|---|---|---|
-| 学习的声音 | 309 | 学自 692 段公有领域录音：脚步、门、开关、键盘、玻璃、水、动物、不带词的人声、街道、住宅与厨房的声音 | `step/pebbles`、`door/shut`、`switch/lamp`、`camera/shutter`、`dog/bark`、`rocket/launch` |
-| 界面 | 29 | 手的动作，由那些录音搭建：按键按下与回弹、翻页、抽屉、软木塞、敲门、相机快门、剪刀 | `toggle/key_down`、`next/page`、`notify/knock`、`success/shutter`、`delete/snip` |
-| 界面与游戏乐句 | 45（外加 3 个 tick） | 用真实乐器（默认马林巴）按节拍演奏的音符；在界面里，只有请求要音乐或点名主题时才出现 | `success/rise`、`coin/bright`、`level_up/fanfare`、`logo/bloom` |
-| 环境声 | 43 | 25 个学自真实地点与质感的录音，18 个由规则生成 | `fire/camp`、`waves/sand`、`rain/tin_roof`、`cafe/busy`；`rain/window`、`forest/morning` |
-| 影视与动效 | 69 | 55 个用学习录音搭成，就像动效影片使用它们那样（截短的小动作：门合上、重包落地、挥棍、一口气；撞击、掠风与上升音）；14 个是小发明 | `thump/door`、`title/bag`、`logo/bag`、`whoosh/sweep`、`rise/breath` |
-| 鼓 | 40 | 33 个由公有领域的鼓组录音敲出（原声鼓组与手鼓）；7 个是发明的 | `kick/soft`、`snare/tight`、`conga/muted`；`kick/electro` |
-| 芯片音 | 24 | 8 位游戏机的声道；只有点名时才出现 | `coin/chip`、`jump/chip`、`laser/chip` |
-| 动作与物体 | 83 | 按物理规律发明 | `jump/soft`、`hit/punch`、`coin/drop`、`bell/desk` |
-| 音符与合成器 | 51 和 14 | 逐个音符学习的真实乐器、敲击与弦模型、合成器音色 | `note/kalimba`、`pad/warm` |
-| 音乐循环 | 3 | 给游戏菜单或演示用的短垫乐；earshot 不做完整音乐 | `bed/warm`、`bed/playful`、`bed/8bit` |
-| 声效库 | 209 | 以代码储存的电影声效库 | `whoosh_fast/crisp`、`riser/tension` |
+| 分组           | 设计数               | 怎么做出来                                                                                                                       | 例子                                                                                      |
+| -------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 学习的声音     | 309                  | 学自 692 段公有领域录音：脚步、门、开关、键盘、玻璃、水、动物、不带词的人声、街道、住宅与厨房的声音                              | `step/pebbles`、`door/shut`、`switch/lamp`、`camera/shutter`、`dog/bark`、`rocket/launch` |
+| 界面           | 29                   | 手的动作，由那些录音搭建：按键按下与回弹、翻页、抽屉、软木塞、敲门、相机快门、剪刀                                               | `toggle/key_down`、`next/page`、`notify/knock`、`success/shutter`、`delete/snip`          |
+| 界面与游戏乐句 | 45（外加 3 个 tick） | 用真实乐器（默认马林巴）按节拍演奏的音符；在界面里，只有请求要音乐或点名主题时才出现                                             | `success/rise`、`coin/bright`、`level_up/fanfare`、`logo/bloom`                           |
+| 环境声         | 43                   | 25 个学自真实地点与质感的录音，18 个由规则生成                                                                                   | `fire/camp`、`waves/sand`、`rain/tin_roof`、`cafe/busy`；`rain/window`、`forest/morning`  |
+| 影视与动效     | 69                   | 55 个用学习录音搭成，就像动效影片使用它们那样（截短的小动作：门合上、重包落地、挥棍、一口气；撞击、掠风与上升音）；14 个是小发明 | `thump/door`、`title/bag`、`logo/bag`、`whoosh/sweep`、`rise/breath`                      |
+| 鼓             | 40                   | 33 个由公有领域的鼓组录音敲出（原声鼓组与手鼓）；7 个是发明的                                                                    | `kick/soft`、`snare/tight`、`conga/muted`；`kick/electro`                                 |
+| 芯片音         | 24                   | 8 位游戏机的声道；只有点名时才出现                                                                                               | `coin/chip`、`jump/chip`、`laser/chip`                                                    |
+| 动作与物体     | 83                   | 按物理规律发明                                                                                                                   | `jump/soft`、`hit/punch`、`coin/drop`、`bell/desk`                                        |
+| 音符与合成器   | 51 和 14             | 逐个音符学习的真实乐器、敲击与弦模型、合成器音色                                                                                 | `note/kalimba`、`pad/warm`                                                                |
+| 音乐循环       | 3                    | 给游戏菜单或演示用的短垫乐；earshot 不做完整音乐                                                                                 | `bed/warm`、`bed/playful`、`bed/8bit`                                                     |
+| 声效库         | 209                  | 以代码储存的电影声效库                                                                                                           | `whoosh_fast/crisp`、`riser/tension`                                                      |
 
 当学习来的设计和发明的设计都能回答同一个请求时，学习的那一个胜出。当两者其实是同一样东西时（`knock/door` 与 `door/knock`：这样的配对有 34 对），点名事物的请求会得到学习的那一个，而发明的那个仍然可以按 id 找到。
 
 **学习的声音。** 学习来的设计不是把一段录音回放出来。earshot 把每段录音保存成数字（每 2 毫秒 56 个频段的电平、每个频段有多强的有调性、立体声像），再用新的噪声和请求里的控制量，从这些数字渲染出一个新版本。种子 0、1、2 依次走过一个设计名下的录音，最饱满且干净的那一段排在前面。一个人连续做几次的事（走路、敲门、打字、硬币），在请求要求时会作为整套动作来演奏。每段录音都记在数字文件旁边的 `CREDITS.md` 里（[许可](#licence)）。
 
 <a id="sets"></a>
+
 ### 为 App、游戏或影片准备的一整套
 
 现成的一套（set）用一次调用做出某类产品需要的声音，并附带 `manifest.json`：`ui`（17 个界面声音）、`game`（22 个：菜单、奖励、短乐句、动作）、`arcade`（16 个芯片音）和 `film`（17 个动效设计的声音）。一套里的每个单声都和单独制作时一样响，只会被调低，好让最响的一个也不比最轻的高出 2.5 dB。用一份 JSON 规格可以把自己的声音加进一套，也可以只列出你自己的声音（`earshot make --spec sounds.json`，MCP 工具 `make_set`）。
@@ -183,6 +188,7 @@ error.{webm,mp3}: error/knock (0.58 s, peak at 0.19 s, -18 LUFS, clean) [named]
 `film` 按照对专业动效视频的测量结果来剪辑，全部演奏小而真实的动作，不用乐器：东西出现时门合上（`pop`、`thump/door`），机械按键的顶部当 tick（`tick/key`），标题和 Logo 下是重包落地（`title/bag`、`logo/bag`），穿过空气的是木棍与扫帚（`whoosh/fast`、`whoosh/sweep`），一页纸滑过（`slide/paper`），撞击是车门（`impact/car`），上升时是一口气（`rise/breath`），闪光像拔剑（`shine/blade`）。角色对照表与规格见：[docs/MAKE.md](https://github.com/Leonxlnx/earshot/blob/main/docs/MAKE.md#a-whole-set)。
 
 <a id="files"></a>
+
 ### 文件
 
 - **格式**：扩展名决定格式：wav 和 flac 直接写出；ogg、webm、m4a 和 mp3 经由 ffmpeg。面向网页请写 `webm,mp3`：Safari 18.4 之前的版本不能播放 Ogg Vorbis。默认 48 kHz 立体声，或用 `--mono` 转单声道。
@@ -194,6 +200,7 @@ error.{webm,mp3}: error/knock (0.58 s, peak at 0.19 s, -18 LUFS, clean) [named]
 每个引擎是怎么工作的（学习的声音、拼接的声床、真实乐器、演奏、鼓、芯片音、空间）：[docs/MAKE.md](https://github.com/Leonxlnx/earshot/blob/main/docs/MAKE.md#the-engines)。
 
 <a id="build-what-is-missing"></a>
+
 ## 目录里没有的，就现场造
 
 `earshot build` 用录音部件造出目录里缺少的声音，由 earshot 充当耳朵。知道一个声音由什么构成的智能体，会用平实的短语点名各个部件；earshot 为每个部件找到一段录音，根据那些词写出它的图层（多少次、什么时候、多长、在移动、越来越响、更低、更远），并说明每个部件变成了哪个设计、哪些词它没听懂。不给 `--part` 时，它会自己从词里起草部件。它渲染配方，用聆听模型去听，再按种子搜索调整数值，最后写出 `x.wav` 和 `x.recipe.json`。
@@ -228,25 +235,26 @@ built from parts by the cookbook recipe car_crash: no design of the catalogue is
 配方的每一个字段见：[docs/MAKE.md](https://github.com/Leonxlnx/earshot/blob/main/docs/MAKE.md#when-earshot-has-no-such-sound-build-it)。
 
 <a id="listen"></a>
+
 ## 聆听
 
 聆听需要 `listen` 附加包。每条命令都会先打印一段平实的总结；`--json` 给出完整结果，`--out f.json` 把它存下来。
 
-| 命令 | 智能体得到什么 |
-|---|---|
-| `describe FILE` | 它听起来像什么：校准过的标签（z）以及最接近的其他解读、AudioSet 标签、测量值 |
-| `match FILE QUERY [--alts ...]` | 一段描述有多贴合：在词汇表里给出 z 分数与判定（strong、plausible、weak、no match） |
-| `rank QUERY PATHS...` | 按一段描述给一批候选文件排序 |
-| `find FILE QUERY` | 一段长录音里最好的时刻，以剪辑片段的形式给出（起止秒数） |
-| `compare FILE --refs DIR` / `ab A B` | 最接近的参考录音与典型度；比较两段声音，用文字说出它们的差异 |
-| `realness FILE...` | 真录音或专业制作，对照代码合成，并给出依据 |
-| `timeline FILE [--video V] [--cues C]` | 带时间、电平与标签的事件，段落、响度、节拍网格，以及声音与画面剪点和提示点的同步 |
-| `sheet FILE -o out.png` | 给会读图的智能体准备的一张标注图（帧、段落、事件、频谱图、响度、同步） |
-| `critique FILE [--video V]` | 对照 7 部专业发布影片的画像给出的发布影片评分卡，附带带时间戳的修改建议 |
-| `profile REFS... -o p.json` | 用你欣赏的影片建立你自己的参考画像 |
-| `measure FILE` | 只做测量、不加载模型：LUFS、真峰值、LRA、包络、频谱、速度与调性 |
-| `doctor [--load]` | 安装情况、模型、数据文件与 CPU 设置 |
-| `llm FILE --yes-upload` | 可选的音频语言模型（Gemini）点评，只在你有自己的密钥并同意时才进行 |
+| 命令                                   | 智能体得到什么                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `describe FILE`                        | 它听起来像什么：校准过的标签（z）以及最接近的其他解读、AudioSet 标签、测量值       |
+| `match FILE QUERY [--alts ...]`        | 一段描述有多贴合：在词汇表里给出 z 分数与判定（strong、plausible、weak、no match） |
+| `rank QUERY PATHS...`                  | 按一段描述给一批候选文件排序                                                       |
+| `find FILE QUERY`                      | 一段长录音里最好的时刻，以剪辑片段的形式给出（起止秒数）                           |
+| `compare FILE --refs DIR` / `ab A B`   | 最接近的参考录音与典型度；比较两段声音，用文字说出它们的差异                       |
+| `realness FILE...`                     | 真录音或专业制作，对照代码合成，并给出依据                                         |
+| `timeline FILE [--video V] [--cues C]` | 带时间、电平与标签的事件，段落、响度、节拍网格，以及声音与画面剪点和提示点的同步   |
+| `sheet FILE -o out.png`                | 给会读图的智能体准备的一张标注图（帧、段落、事件、频谱图、响度、同步）             |
+| `critique FILE [--video V]`            | 对照 7 部专业发布影片的画像给出的发布影片评分卡，附带带时间戳的修改建议            |
+| `profile REFS... -o p.json`            | 用你欣赏的影片建立你自己的参考画像                                                 |
+| `measure FILE`                         | 只做测量、不加载模型：LUFS、真峰值、LRA、包络、频谱、速度与调性                    |
+| `doctor [--load]`                      | 安装情况、模型、数据文件与 CPU 设置                                                |
+| `llm FILE --yes-upload`                | 可选的音频语言模型（Gemini）点评，只在你有自己的密钥并同意时才进行                 |
 
 每次 CLI 调用都是一个新进程，要先加载模型（约 20 到 40 秒）；`make`、`sounds`、`recipe`、`pack`、`measure`、`sfx` 和 `kit` 一个模型都不加载。要聆听不止几次，请用 MCP 服务器（模型会一直留在内存里），或者写一个 Python 脚本，用 `from earshot import api`。错误只在 stderr 上占一行（`earshot <command>: error: ...`，退出码 1）。
 
@@ -263,6 +271,7 @@ $ earshot find keys.ogg "a single mechanical key press" --top 4
 ![earshot sheet 对发布影片的聆听图](https://raw.githubusercontent.com/Leonxlnx/earshot/main/docs/media/launch_sheet.png)
 
 <a id="film-sound"></a>
+
 ## 影视声音：声效库、套装、forge、fit
 
 **声效库与套装**（`earshot sfx`、`earshot kit`；不用模型，不联网）。252 个为代码制作的影片准备的音效可以按 id 渲染：183 个由 forge 在 34 个类别里制作，51 个为音乐剪辑的影片制作（`ui_pop`、`knock`、`cut_hit`、`mallet`、`drip`、`shutter`、`reverse_swell`），三个调校过的卡林巴音色，以及 15 个拟合自 CC0 录音（[docs/CREDITS_FIT.md](https://github.com/Leonxlnx/earshot/blob/main/docs/CREDITS_FIT.md)）。其中 209 个具名成员也同时位于 `make` 目录里。旋钮可以设置长度、掠风最响那一刻的时间以及音高；每次渲染都会检查。一套（kit）为每个角色指定一个声音，并渲染出带测量所得起音、峰值与结束时间的缓存版本；`launch` 预设根据对专业影片的测量，为每个角色设定它在音乐之上的电平以及它相对剪点的位置。
@@ -295,9 +304,11 @@ earshot fit --morph a.wav b.wav --amount 0.5 -o made/ab_morph.py
 ```
 
 <a id="use-it-from-an-agent"></a>
+
 ## 在智能体里使用它
 
 <a id="mcp-server"></a>
+
 ### MCP 服务器
 
 服务器需要 `mcp` 附加包；它的制作工具不需要更多东西，聆听工具需要 `listen` 附加包（在安装之前，它们会回答安装命令）。
@@ -310,13 +321,21 @@ claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- /path/to/earshot/.ve
 或者在任意客户端的 `.mcp.json` 里：
 
 ```json
-{"mcpServers": {"earshot": {"command": "/path/to/earshot/.venv/bin/python", "args": ["-m", "earshot", "mcp"],
-  "env": {"EARSHOT_THREADS": "3"}}}}
+{
+  "mcpServers": {
+    "earshot": {
+      "command": "/path/to/earshot/.venv/bin/python",
+      "args": ["-m", "earshot", "mcp"],
+      "env": { "EARSHOT_THREADS": "3" }
+    }
+  }
+}
 ```
 
 20 个工具：`make`（给一段请求，或按 id 指定一个设计，或给一份配方）、`make_set` 和 `sounds`（无需模型）；`build`（带 `parts`；它的耳朵需要 `listen` 附加包）；`measure`、`describe`、`match`、`rank`、`find`、`compare`、`ab`、`realness`、`timeline`、`sheet`、`critique`、`doctor` 和 `llm_critique`；以及声效库相关的 `sfx_list`、`sfx_render` 和 `kit_render`。模型在第一次聆听调用时加载并留在内存里；加载之后，`make` 也会按这些设计听起来如何来排序，而 `build` 不会再次加载它们。在慢机器上启动 Claude Code 时请设置 `MCP_TIMEOUT=60000`。可选的 `llm_critique` 工具从环境变量读取 `GEMINI_API_KEY`；永远不要把密钥写进文件。
 
 <a id="claude-code-plugin"></a>
+
 ### Claude Code 插件
 
 这个仓库本身也是一个 Claude Code 插件，并且自带市场。请先安装带 `mcp` 附加包的工具（见上）：插件会启动你 PATH 上的 `earshot`，不自己安装任何东西。然后在 Claude Code 里：
@@ -329,6 +348,7 @@ claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- /path/to/earshot/.ve
 它会带来两个技能、MCP 服务器（以 `EARSHOT_THREADS=3` 运行 `earshot mcp`；这时可以跳过 `claude mcp add`）以及两个命令：`/earshot:make WORDS` 把一个声音做进项目里，`/earshot:make-set ui|game|arcade|film [theme]` 做出一整套。
 
 <a id="python"></a>
+
 ### Python
 
 ```python
@@ -347,6 +367,7 @@ from earshot import api   # 一个命名空间里的全部接口：api.make、ap
 ```
 
 <a id="agent-skills"></a>
+
 ### 智能体技能
 
 `skills/` 里随附两个技能。`npx skills add Leonxlnx/earshot` 会安装它们；也可以把 `skills/` 复制进 `~/.claude/skills/`（或项目的 `.claude/skills/`）。
@@ -355,6 +376,7 @@ from earshot import api   # 一个命名空间里的全部接口：api.make、ap
 - **`skills/real-sound`**：用有许可的真实录音为代码制作的影片做写实声轨的流程：带许可检查的素材搜集、音乐剪辑、一份 JSON 声音设计、混音器、带测量的检查、母带处理、署名与封装。由 earshot 挑选、裁剪并验证声音。
 
 <a id="how-good-is-it"></a>
+
 ## 它有多好
 
 下面每个数字都附带测量方法，见 [docs/VALIDATION.md](https://github.com/Leonxlnx/earshot/blob/main/docs/VALIDATION.md)。
@@ -368,11 +390,13 @@ from earshot import api   # 一个命名空间里的全部接口：api.make、ap
 - **发布影片评分卡**：每部参考片对照其余六部来点评，有 86% 的指标落在区间内（无过拟合的基线约 71%）。
 
 <a id="limits"></a>
+
 ## 边界
 
 `make` 从固定目录里挑选并塑造设计。它不做语音、歌唱或旋律，乐器只演奏单音和短乐句；写实的声音只存在于有人录过并放进公有领域的事物。描述心情的请求不如点名声音的请求好懂，而没有猜测提示的选择也可能出错。`build` 不是通往任何声音的捷径：它对大量相似事件的质感和脉动有效（虫群、营火、呼噜；掌声仍只是草图），但对新表面上的雨或冰雹、用另一个马达拼出的驶过车辆、人声或纯音无效；它的契合度来自聆听模型，而不是人的耳朵，第二只耳朵有时也会对真实录音提出异议。earshot 用两个开源模型和一组测量来听：在单个声音上，响度、时序以及「这是不是我要的那类声音」是可信的；忙碌混音里的标签、曲风与心情只是线索；品味、情感、许可和语音内容它无法评判。它不做、也无法评判的一切：[docs/LIMITS.md](https://github.com/Leonxlnx/earshot/blob/main/docs/LIMITS.md)。
 
 <a id="history"></a>
+
 ## 历史
 
 - **1.0** 加入制作声音：`make`、`make --set`、`sounds`、`build`、配方、`pack`、从公有领域录音学习的目录，以及 Claude Code 插件。
@@ -384,6 +408,7 @@ from earshot import api   # 一个命名空间里的全部接口：api.make、ap
 所有改动：[CHANGELOG.md](https://github.com/Leonxlnx/earshot/blob/main/CHANGELOG.md)。
 
 <a id="repo-map"></a>
+
 ## 仓库地图
 
 ```
@@ -412,6 +437,7 @@ tests/              pytest：默认快速、不加载模型；--slow 会加载�
 这个仓库里不保存任何音频或视频。学习的声音是从公有领域录音中分析出来的数字，而不是录音本身。评测数据（有许可的录音与第三方影片）不会被再分发；只提交推导出的数字。
 
 <a id="licence"></a>
+
 ## 许可
 
 代码以 MIT 许可发布（见 [LICENSE](https://github.com/Leonxlnx/earshot/blob/main/LICENSE)）。earshot 渲染出来的一切（`make`、`sfx`、`kit`、`forge`）都属于渲染它的人：任何用途都可以免费使用，包括商用，无需署名。学习的声音、声床、鼓与乐器音符来自公有领域的录音（BigSoundBank、Kenney、VCSL、VSCO-2 CE、Karoryfer，以及 Freesound 上的 CC0 上传，全部是 CC0 或明确的公有领域献礼），每段录音都记在
