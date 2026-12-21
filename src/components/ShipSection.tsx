@@ -72,7 +72,7 @@ export function ShipSection() {
               </span>
             </div>
             <div
-              className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-line px-4 py-3 md:flex-wrap md:px-6"
+              className="flex flex-wrap gap-1.5 border-b border-line px-4 py-3 md:px-6"
               role="tablist"
               aria-label="安装方式"
               onKeyDown={onTabKey}

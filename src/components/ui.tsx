@@ -128,7 +128,7 @@ export function CopyButton({
       <button
         type="button"
         onClick={copy}
-        className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full border transition-colors ${COPY_TONES[tone]} ${className}`}
+        className={`inline-flex min-h-8 shrink-0 items-center justify-center gap-2 rounded-full border transition-colors ${COPY_TONES[tone]} ${className}`}
         aria-label={`${label}：${text.slice(0, 40)}`}
       >
         {done ? <Check className="size-4" /> : <Copy className="size-4" />}

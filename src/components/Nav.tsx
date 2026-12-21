@@ -156,7 +156,7 @@ export function Nav() {
               closeMenu();
               scrollToTop();
             }}
-            className="flex shrink-0 items-center gap-2.5"
+            className="flex min-h-9 shrink-0 items-center gap-2.5"
             aria-label="earshot · 回到顶部"
           >
             <WaveMark className="h-4 w-7 text-lime" />

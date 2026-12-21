@@ -223,7 +223,7 @@ export function SoundWall() {
       activeRef.current = activeCat;
       const w = Math.max(280, wrap.clientWidth);
       const h = Math.max(320, wrap.clientHeight);
-      const mobile = w < 700;
+      const mobile = w < 640;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -330,6 +330,8 @@ export function SoundWall() {
   };
 
   const trigger = (category: Category, ci: number, index: number, x: number, y: number) => {
+    hoverRef.current = -1;
+    setHover(null);
     const n = countsRef.current[ci] ?? 0;
     countsRef.current[ci] = n + 1;
     const variation = index === 0 && n > 0 ? n : index;
@@ -537,14 +539,18 @@ export function SoundWall() {
           </div>
         </Reveal>
 
-        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+        <div
+          className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
+          role="group"
+          aria-label="声音分组"
+        >
           {CATEGORIES.map((cat, ci) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => triggerCategory(cat, ci, 0)}
               aria-pressed={activeCat === ci}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 font-mono text-[11px] transition-colors ${
+              className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[10.5px] transition-colors ${
                 activeCat === ci
                   ? "border-lime bg-lime text-ink"
                   : "border-line text-paper/70 hover:border-lime hover:text-lime"
@@ -561,7 +567,10 @@ export function SoundWall() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-muted-2">
-          <span>* 点阵按目录里的真实数量排布，每个点对应一个设计。</span>
+          <span className="md:hidden">* 点阵按真实数量排布；左右滑动切换分组。</span>
+          <span className="hidden md:inline">
+            * 点阵按目录里的真实数量排布，每个点对应一个设计。
+          </span>
           <span>* 试听为浏览器合成的分组示意声，实际音色因设计而异。</span>
         </div>
       </div>

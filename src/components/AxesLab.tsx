@@ -111,7 +111,7 @@ export function AxesLab() {
             as the reader sees it
           </span>
         </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-[10.5px] text-muted">
+        <label className="inline-flex cursor-pointer items-center gap-2 py-1 font-mono text-[10.5px] text-muted">
           <input
             type="checkbox"
             checked={follow}
@@ -131,7 +131,7 @@ export function AxesLab() {
                 key={b.id}
                 type="button"
                 onClick={() => pickBase(b.id)}
-                className={`rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors ${
+                className={`min-h-9 rounded-full px-3.5 py-2 text-[12.5px] transition-colors ${
                   base === b.id ? "bg-lime text-ink" : "text-paper/70 hover:text-paper"
                 }`}
               >
@@ -196,7 +196,7 @@ export function AxesLab() {
         <button
           type="button"
           onClick={togglePlay}
-          className={`btn shrink-0 ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"}`}
+          className={`btn min-h-10 shrink-0 ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"}`}
         >
           {playing ? (
             <Square className="size-3.5 fill-current" />

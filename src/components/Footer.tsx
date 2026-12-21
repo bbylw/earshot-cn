@@ -49,7 +49,7 @@ export function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-2.5"
+              className="inline-flex min-h-9 items-center gap-2.5"
               aria-label="回到顶部"
             >
               <WaveMark className="h-4 w-7 text-lime" />

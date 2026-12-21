@@ -10,7 +10,7 @@
   --color-paper: #ece7db;
   --color-paper-2: #f6f2e9;
   --color-muted: #96907f;
-  --color-muted-2: #6f6b5f;
+  --color-muted-2: #837e71;
   --color-lime: #d7ff3e;
   --color-orange: #ff6a3d;
   --color-sky: #9be7ff;
@@ -181,6 +181,23 @@
   input[type="range"].range:hover::-webkit-slider-thumb,
   input[type="range"].range:active::-webkit-slider-thumb {
     transform: scale(1.2);
+  }
+
+  @media (max-width: 640px) {
+    input[type="range"].range {
+      height: 30px;
+    }
+
+    input[type="range"].range::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      margin-top: -7px;
+    }
+
+    input[type="range"].range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+    }
   }
 
   input[type="range"].range-light::-webkit-slider-runnable-track {
@@ -396,6 +413,14 @@
     transform: translateY(-1px);
   }
 
+  @media (max-width: 640px) {
+    .chip {
+      min-height: 32px;
+      padding-top: 0.46rem;
+      padding-bottom: 0.46rem;
+    }
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -566,6 +591,13 @@
   #make :focus-visible,
   #honesty :focus-visible {
     outline-color: #11110e;
+  }
+}
+
+@media (hover: none) {
+  .chip:hover,
+  .btn:hover {
+    transform: none;
   }
 }
 

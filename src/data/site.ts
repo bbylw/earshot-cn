@@ -154,7 +154,7 @@ export const TOTAL_DESIGNS = CATEGORIES.reduce((sum, c) => sum + c.count, 0);
 export const HERO_STATS: { value: string; label: string }[] = [
   { value: "922", label: "个声音设计" },
   { value: "384", label: "个声音家族" },
-  { value: "309", label: "个学自公版录音" },
+  { value: "309", label: "个学自公有领域录音" },
   { value: "99", label: "份配方 · 20 个 MCP 工具" },
   { value: "0", label: "个音频文件入库" },
 ];

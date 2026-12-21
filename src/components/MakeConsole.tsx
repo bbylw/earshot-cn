@@ -95,7 +95,7 @@ function TerminalRun({ preset }: { preset: MakePreset }) {
   return (
     <>
       <div className="min-h-[150px] px-4 py-3 font-mono text-[11.5px] leading-[1.85] md:min-h-[156px] md:px-5 md:text-[12.5px]">
-        <div className="break-words text-paper/45">
+        <div className="break-words text-paper/65">
           <span className="mr-2 text-lime">$</span>
           <span className="text-paper">{typed}</span>
           {typing && (
@@ -120,7 +120,7 @@ function TerminalRun({ preset }: { preset: MakePreset }) {
         <button
           type="button"
           onClick={togglePlay}
-          className={`btn shrink-0 px-4 py-2.5 text-[13px] ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"}`}
+          className={`btn min-h-10 shrink-0 px-4 py-2.5 text-[13px] ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"}`}
         >
           {playing ? (
             <Square className="size-3.5 fill-current" />

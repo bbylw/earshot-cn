@@ -80,10 +80,9 @@ export function Hero() {
 
         <div className="mt-9 grid gap-9 md:mt-11 lg:grid-cols-12 lg:gap-10">
           <motion.div {...intro(0.16)} className="flex flex-col lg:col-span-6">
-            <p className="max-w-xl text-[16px] leading-[1.95] text-paper/78 md:text-[17px]">
+            <p className="max-w-xl text-[16px] leading-[1.95] text-paper/78 text-pretty md:text-[17px]">
               用一句话提出请求，earshot 从 <span className="text-paper">922 个声音设计</span>
-              里挑出最合适的一个，在本地 CPU
-              上用代码现场渲染一段新声音。目录里没有的，就点名部件，用配方拼出来。
+              里挑出最合适的一个，在本地 CPU 上用代码渲染；目录里没有的，就点名部件，用配方拼出来。
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <CopyButton
@@ -98,7 +97,7 @@ export function Hero() {
                 看它怎么工作
               </button>
             </div>
-            <p className="mt-5 font-mono text-[11px] text-paper/40 md:text-[11.5px]">
+            <p className="mt-5 font-mono text-[11px] text-paper/55 md:text-[11.5px]">
               CLI · Python · MCP · Claude Code 插件
             </p>
           </motion.div>

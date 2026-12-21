@@ -89,7 +89,7 @@ function RecipeStudio() {
             <button
               type="button"
               onClick={play}
-              className={`btn ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"} px-4 py-2.5 text-[13px]`}
+              className={`btn min-h-10 ${playing ? "btn-ghost border-lime text-lime" : "btn-lime"} px-4 py-2.5 text-[13px]`}
             >
               {playing ? (
                 <Square className="size-3.5 fill-current" />
@@ -200,7 +200,7 @@ function RecipeStudio() {
           <span className="label text-muted-2">earshot 的回答（README 节选）</span>
         </div>
         <div className="space-y-1 overflow-x-auto font-mono text-[11px] leading-[1.8] md:text-[11.5px]">
-          <div className="break-all text-paper/45">
+          <div className="break-all text-paper/65">
             <span className="mr-2 text-lime">$</span>
             {demo.cmd}
           </div>
@@ -355,7 +355,10 @@ export function BuildSection() {
               <code className="font-serif text-[1.7rem] leading-none font-black text-lime md:col-span-3">
                 {currentField.name}
               </code>
-              <p className="text-[13.5px] leading-[1.9] text-paper/80 md:col-span-8">
+              <p
+                className="text-[13.5px] leading-[1.9] text-paper/80 md:col-span-8"
+                aria-live="polite"
+              >
                 {currentField.zh}
               </p>
               <span className="hidden font-mono text-[10px] text-muted-2 md:col-span-1 md:justify-self-end">
@@ -437,7 +440,7 @@ export function BuildSection() {
                     <span className="label text-muted">build 日志 · README 节选</span>
                     <span className="font-mono text-[10px] text-muted-2">一次构建约 1 分钟</span>
                   </div>
-                  <div className="code-scroll max-h-[420px] space-y-2 overflow-auto px-4 py-5 font-mono text-[10.8px] leading-[1.85] md:px-5 md:text-[11.5px]">
+                  <div className="code-scroll space-y-2 overflow-auto px-4 py-5 font-mono text-[10.8px] leading-[1.85] md:px-5 md:text-[11.5px] lg:max-h-[420px]">
                     {BUILD_LOG.map((l, i) => (
                       <p
                         key={i}

@@ -10,6 +10,13 @@ const ZONES = [
   { label: "strong", from: 3, to: 5, color: "#d7ff3e" },
 ];
 
+const MODES = [
+  { id: "match", label: "match · 打分", icon: Ear },
+  { id: "find", label: "find · 找片段", icon: ScanLine },
+] as const;
+
+type ListenMode = (typeof MODES)[number]["id"];
+
 function MatchMeter() {
   const z = 3.7;
   const pct = (z / 5) * 100;
@@ -87,7 +94,7 @@ function FindStrip() {
             className="inline-flex items-center gap-2 rounded-full border border-lime/30 bg-lime/8 px-2.5 py-1 font-mono text-[10.5px] text-lime"
           >
             {h.label}
-            <span className="text-paper/55">{h.z}</span>
+            <span className="text-paper/65">{h.z}</span>
           </span>
         ))}
       </div>
@@ -96,7 +103,22 @@ function FindStrip() {
 }
 
 export function ListenSection() {
-  const [mode, setMode] = useState<"match" | "find">("match");
+  const [mode, setMode] = useState<ListenMode>("match");
+
+  const onModeKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const idx = MODES.findIndex((m) => m.id === mode);
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % MODES.length;
+    if (e.key === "ArrowLeft") next = (idx - 1 + MODES.length) % MODES.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = MODES.length - 1;
+    const target = MODES[next];
+    setMode(target.id);
+    requestAnimationFrame(() => document.getElementById(`listen-tab-${target.id}`)?.focus());
+  };
 
   return (
     <section id="listen" className="border-t border-line py-20 md:py-28">
@@ -118,19 +140,23 @@ export function ListenSection() {
             <div className="overflow-hidden rounded-[1.5rem] border border-line bg-[#10100c]/85 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.9)]">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 md:px-5">
                 <span className="label text-muted-2">聆听试听台</span>
-                <div className="ml-auto flex rounded-full border border-line p-1">
-                  {(
-                    [
-                      { id: "match", label: "match · 打分", icon: Ear },
-                      { id: "find", label: "find · 找片段", icon: ScanLine },
-                    ] as const
-                  ).map(({ id, label, icon: Icon }) => (
+                <div
+                  className="ml-auto flex rounded-full border border-line p-1"
+                  role="tablist"
+                  aria-label="聆听模式"
+                  onKeyDown={onModeKey}
+                >
+                  {MODES.map(({ id, label, icon: Icon }) => (
                     <button
                       key={id}
+                      id={`listen-tab-${id}`}
                       type="button"
+                      role="tab"
+                      aria-selected={mode === id}
+                      aria-controls="listen-panel"
+                      tabIndex={mode === id ? 0 : -1}
                       onClick={() => setMode(id)}
-                      aria-pressed={mode === id}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] transition-colors ${
+                      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] transition-colors ${
                         mode === id ? "bg-lime text-ink" : "text-paper/65 hover:text-paper"
                       }`}
                     >
@@ -141,10 +167,15 @@ export function ListenSection() {
                 </div>
               </div>
 
-              <div className="min-h-[268px] px-4 py-5 font-mono text-[11px] leading-[1.85] md:px-5 md:text-[11.5px]">
+              <div
+                id="listen-panel"
+                role="tabpanel"
+                aria-labelledby={`listen-tab-${mode}`}
+                className="min-h-[268px] px-4 py-5 font-mono text-[11px] leading-[1.85] md:px-5 md:text-[11.5px]"
+              >
                 {mode === "match" ? (
                   <div>
-                    <div className="break-all text-paper/45">
+                    <div className="break-all text-paper/65">
                       <span className="mr-2 text-lime">$</span>
                       earshot match key.ogg &quot;a deep thocky mechanical keyboard press&quot;
                       --alts &quot;a clicky blue switch keyboard&quot; &quot;a mouse click&quot;
@@ -160,7 +191,7 @@ export function ListenSection() {
                   </div>
                 ) : (
                   <div>
-                    <div className="break-all text-paper/45">
+                    <div className="break-all text-paper/65">
                       <span className="mr-2 text-lime">$</span>
                       earshot find keys.ogg &quot;a single mechanical key press&quot; --top 4
                     </div>
