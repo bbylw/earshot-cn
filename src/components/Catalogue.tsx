@@ -61,7 +61,7 @@ function CategoryCard({ cat, i }: { cat: Category; i: number }) {
 
 export function Catalogue() {
   return (
-    <section id="catalogue" className="scroll-mt-16 border-t border-line py-24 md:py-32">
+    <section id="catalogue" className="border-t border-line py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="04"
@@ -77,7 +77,7 @@ export function Catalogue() {
             <>
               写实的声音不是公式算出来的，而是从公有领域的录音里学来的：earshot
               把每段录音保存成数字（每 2 毫秒 56 个频段的电平、每个频段的有调性、立体声像），
-              再用新的噪声和请求里的控制量渲染出一个新版本。仓库里没有一个音频文件。
+              再用新的噪声和请求里的控制量渲染出一个新版本。项目源码不内置任何音频文件。
             </>
           }
         />

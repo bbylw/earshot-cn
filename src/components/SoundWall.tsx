@@ -244,7 +244,7 @@ export function SoundWall() {
   const hoverId = hover ? flatIds[hover.ci][hover.index % flatIds[hover.ci].length] : "";
 
   return (
-    <section id="wall" className="relative scroll-mt-16 py-24 md:py-32">
+    <section id="wall" className="relative py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="02"
@@ -275,7 +275,7 @@ export function SoundWall() {
                 {status ? (
                   <>
                     <EqBars active className="text-lime" />
-                    <span className="truncate">
+                    <span className="truncate" role="status" aria-live="polite">
                       <span style={{ color: status.color }}>●</span> {status.text}
                     </span>
                   </>
@@ -379,7 +379,7 @@ export function SoundWall() {
         </Reveal>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-muted-2">
-          <span>* 每个点对应目录中的一个设计；示例 id 来自仓库 README 与文档。</span>
+          <span>* 每个点对应目录中的一个设计；示例 id 来自项目 README 与文档。</span>
           <span>* 每组播放的是浏览器为该类别合成的示意声，实际音色因设计而异。</span>
         </div>
       </div>

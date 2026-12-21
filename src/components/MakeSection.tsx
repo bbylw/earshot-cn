@@ -27,7 +27,7 @@ export function MakeSection() {
   const current = OUTPUT_TOKENS.at(sel) ?? OUTPUT_TOKENS[0];
 
   return (
-    <section id="make" className="scroll-mt-16 border-t border-line bg-ink-2/40 py-24 md:py-32">
+    <section id="make" className="border-t border-line bg-ink-2/40 py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="03"

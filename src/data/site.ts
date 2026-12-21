@@ -133,7 +133,7 @@ export const CATEGORIES: Category[] = [
     zh: "芯片音",
     en: "CHIP",
     count: 24,
-    how: "8 位游戏机的声道。只有当你点名 8-bit、retro 或 chiptune 时才会出现。",
+    how: "8 位游戏机的声道。仅在点名 8-bit、retro 或 chiptune 时出现。",
     examples: ["coin/chip", "jump/chip", "laser/chip"],
     color: "#b6f36a",
   },
@@ -164,19 +164,19 @@ export const ASK_TABLE: { key: string; en: string; what: string; example: string
     key: "事物 / 任务 / 声音",
     en: "the thing",
     what: "决定选哪个设计：东西（一盏灯开关、软木塞）、任务（成功、金币拾取、切换）或声音（钟声、掠风、雨）。",
-    example: "“一条通知” → notify/knock",
+    example: "“一条通知” 选中 notify/knock",
   },
   {
     key: "感受",
     en: "feelings",
     what: "落在八条共享轴上的偏移：明亮、坚硬、余韵、体量、空间、宽度、能量、动势。",
-    example: "“更大、更暗的掠风” → size +0.84、bright −0.6",
+    example: "“更大、更暗的掠风” 换算为 size +0.84、bright −0.6",
   },
   {
     key: "表面 / 地点",
     en: "surface",
     what: "on / in 后面是声音发生的位置；没有这个表面，就取最近的并明说。",
-    example: "“雨打帐篷” → rain/tent（最近的表面）",
+    example: "“雨打帐篷” 选中 rain/tent（最近的表面）",
   },
   {
     key: "数量 / 时长 / 音高",
@@ -194,13 +194,13 @@ export const ASK_TABLE: { key: string; en: string; what: string; example: string
     key: "否定与比较",
     en: "negation",
     what: "“不要那么刺耳”“成功音的反面”“像……” 都会被读懂。",
-    example: "“成功音的反面” → error/knock",
+    example: "“成功音的反面” 选中 error/knock",
   },
   {
     key: "音色与材质",
     en: "voice & material",
     what: "点名乐器来演奏有音高的声音；材质决定音色并影响排序；“8-bit” 只允许芯片音。",
-    example: "“竖琴上的通知” · “8-bit 金币拾取” → coin/chip",
+    example: "“竖琴上的通知” · “8-bit 金币拾取” 选中 coin/chip",
   },
   {
     key: "循环与否",
@@ -573,7 +573,7 @@ export const INSTALL_TABS: { id: string; label: string; code: string; note: stri
     code: `# 从 GitHub 安装（PyPI 上的 earshot 属于另一个项目）
 pip install "earshot @ git+https://github.com/Leonxlnx/earshot"
 
-# 说出你想要的第一个声音
+# 生成第一段声音
 earshot make "a soft success sound" -o success.wav`,
     note: "Python 3.10 或更新，纯 CPU。基础安装约 350 MB（numpy、scipy、soundfile、soxr、numba），不含模型，生成时不联网；写出 ogg / mp3 / m4a / webm 需要 PATH 上有 ffmpeg。",
   },
@@ -679,7 +679,7 @@ export const MARQUEE_ITEMS = [
   "不需要音频模型",
   "生成时不联网",
   "开源 MIT",
-  "渲染结果归你所有",
+  "渲染结果归用户所有",
   "MCP 服务器",
   "Claude Code 插件",
 ];

@@ -1,16 +1,16 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, Volume2, VolumeX, X } from "lucide-react";
 import { isMuted, subscribe, toggleMute } from "../audio/engine";
-import { scrollToId, scrollToTop } from "../lib/scroll";
-import { Arrow, WaveMark } from "./ui";
+import { scrollToId, scrollToTop, setScrollLocked } from "../lib/scroll";
+import { GithubMark, WaveMark } from "./ui";
 
-const LINKS: { id: string; label: string; no: string }[] = [
-  { id: "wall", label: "声音墙", no: "02" },
-  { id: "make", label: "点单", no: "03" },
-  { id: "catalogue", label: "目录", no: "04" },
-  { id: "build", label: "配方", no: "05" },
-  { id: "listen", label: "聆听", no: "06" },
-  { id: "install", label: "安装", no: "07" },
+const LINKS: { id: string; label: string; no: string; desc: string }[] = [
+  { id: "wall", label: "声音墙", no: "02", desc: "922 个可点击的声音点" },
+  { id: "make", label: "点单", no: "03", desc: "说出想要的声音" },
+  { id: "catalogue", label: "目录", no: "04", desc: "11 个抽屉与 922 个设计" },
+  { id: "build", label: "配方", no: "05", desc: "目录里没有的就现场拼" },
+  { id: "listen", label: "聆听", no: "06", desc: "十个问题，十条命令" },
+  { id: "install", label: "安装", no: "07", desc: "从零到第一声" },
 ];
 
 function SoundToggle({ compact = false }: { compact?: boolean }) {
@@ -21,7 +21,7 @@ function SoundToggle({ compact = false }: { compact?: boolean }) {
       onClick={toggleMute}
       aria-pressed={!muted}
       aria-label={muted ? "打开页面声音" : "关闭页面声音"}
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors ${
+      className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 font-mono text-[11px] transition-colors ${
         muted
           ? "border-line text-muted hover:border-paper hover:text-paper"
           : "border-lime/60 text-lime hover:bg-lime hover:text-ink"
@@ -35,17 +35,108 @@ function SoundToggle({ compact = false }: { compact?: boolean }) {
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const [active, setActive] = useState<string>("top");
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+        progressRef.current.style.opacity = y > 24 ? "1" : "0";
+      }
+
+      // Scroll-spy: the section crossing 40% of the viewport wins.
+      const marker = y + window.innerHeight * 0.38;
+      let current = "top";
+      for (const id of ["top", ...LINKS.map((l) => l.id), "honesty"]) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= marker) current = id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const go = (id: string) => {
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setScrollLocked(false);
     setOpen(false);
+    if (restoreFocus) requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    setScrollLocked(true);
+    const main = document.querySelector("main");
+    const footer = document.querySelector("footer");
+    main?.setAttribute("inert", "");
+    footer?.setAttribute("inert", "");
+
+    const focusFirst = window.setTimeout(() => {
+      drawerRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    }, 30);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "header a, header button, #mobile-nav a, #mobile-nav button",
+        ),
+      ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) closeMenu();
+    };
+
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(focusFirst);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      main?.removeAttribute("inert");
+      footer?.removeAttribute("inert");
+      setScrollLocked(false);
+      root.classList.remove("lenis-stopped");
+    };
+  }, [open, closeMenu]);
+
+  const go = (id: string) => {
+    closeMenu();
     scrollToId(id);
   };
 
@@ -53,8 +144,8 @@ export function Nav() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-          scrolled
-            ? "border-b border-line bg-ink/80 backdrop-blur-xl"
+          scrolled || open
+            ? "border-b border-line bg-ink/85 backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -62,11 +153,11 @@ export function Nav() {
           <button
             type="button"
             onClick={() => {
-              setOpen(false);
+              closeMenu();
               scrollToTop();
             }}
             className="flex shrink-0 items-center gap-2.5"
-            aria-label="回到顶部"
+            aria-label="earshot · 回到顶部"
           >
             <WaveMark className="h-4 w-7 text-lime" />
             <span className="font-mono text-[17px] font-bold tracking-[-0.02em]">earshot</span>
@@ -81,7 +172,9 @@ export function Nav() {
                 key={l.id}
                 type="button"
                 onClick={() => go(l.id)}
-                className="group inline-flex items-baseline gap-1.5 rounded-full px-3 py-2 text-[13px] text-paper/70 transition-colors hover:text-lime"
+                className="nav-link"
+                data-active={active === l.id}
+                aria-current={active === l.id ? "location" : undefined}
               >
                 <span className="font-mono text-[9px] text-muted-2">{l.no}</span>
                 {l.label}
@@ -95,52 +188,98 @@ export function Nav() {
               href="https://github.com/Leonxlnx/earshot"
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-[11px] text-paper/80 transition-colors hover:border-lime hover:text-lime sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-line px-3 font-mono text-[11px] text-paper/80 transition-colors hover:border-lime hover:text-lime sm:inline-flex"
             >
-              <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-              </svg>
+              <GithubMark className="size-3.5" />
               GitHub
-              <span className="text-muted">7.6k★</span>
-              <Arrow className="size-2.5" />
             </a>
             <button
+              ref={menuButtonRef}
               type="button"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-line text-paper lg:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-line text-paper transition-colors hover:border-lime hover:text-lime lg:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
+              aria-controls="mobile-nav"
               aria-label={open ? "关闭导航菜单" : "打开导航菜单"}
             >
               {open ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
           </div>
         </div>
+        <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
       </header>
 
       {open && (
-        <div className="fixed inset-x-0 top-16 z-40 border-b border-line bg-ink/95 backdrop-blur-xl lg:hidden">
-          <nav className="shell grid grid-cols-2 gap-px py-3" aria-label="移动端导航">
-            {LINKS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => go(l.id)}
-                className="flex items-baseline gap-2 px-2 py-3 text-left text-[15px] text-paper/85 hover:text-lime"
+        <div
+          ref={drawerRef}
+          id="mobile-nav"
+          className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain border-t border-line bg-ink/97 backdrop-blur-2xl lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="导航菜单"
+        >
+          <nav className="shell flex-1 py-4" aria-label="移动端导航">
+            <ul className="divide-y divide-line">
+              {LINKS.map((l) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(l.id)}
+                    className="group flex w-full items-center gap-4 py-4 text-left"
+                  >
+                    <span
+                      className={`font-mono text-[10px] ${
+                        active === l.id ? "text-lime" : "text-muted-2"
+                      }`}
+                    >
+                      {l.no}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block text-[19px] font-medium transition-colors ${
+                          active === l.id ? "text-lime" : "text-paper/85 group-hover:text-paper"
+                        }`}
+                      >
+                        {l.label}
+                      </span>
+                      <span className="mt-0.5 block text-[12px] text-muted-2">{l.desc}</span>
+                    </span>
+                    <span
+                      className={`size-1.5 rounded-full transition-colors ${
+                        active === l.id ? "bg-lime" : "bg-transparent"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 grid gap-2.5 pb-4">
+              <a
+                href="https://github.com/Leonxlnx/earshot"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-lime h-12 w-full"
               >
-                <span className="font-mono text-[10px] text-muted-2">{l.no}</span>
-                {l.label}
+                <GithubMark className="size-4" />
+                GitHub
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu();
+                  scrollToId("install");
+                }}
+                className="btn btn-ghost h-12 w-full"
+              >
+                直接看安装方式
               </button>
-            ))}
-            <a
-              href="https://github.com/Leonxlnx/earshot"
-              target="_blank"
-              rel="noreferrer"
-              className="col-span-2 flex items-center justify-between border-t border-line px-2 pt-3 font-mono text-xs text-muted"
-            >
-              github.com/Leonxlnx/earshot
-              <Arrow />
-            </a>
+            </div>
           </nav>
+          <p className="shell pb-[max(1.25rem,env(safe-area-inset-bottom))] font-mono text-[10px] tracking-wider text-muted-2">
+            earshot v1.0.0 · MIT · 纯 CPU 渲染
+          </p>
         </div>
       )}
     </>

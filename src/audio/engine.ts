@@ -23,6 +23,7 @@ let recipeRaf = 0;
 let recipeCancel: (() => void) | null = null;
 const sources = new Set<AudioScheduledSourceNode>();
 const listeners = new Set<() => void>();
+const stopListeners = new Set<() => void>();
 
 const buffersCache = new WeakMap<AudioContext, { white: AudioBuffer; brown: AudioBuffer }>();
 
@@ -98,6 +99,13 @@ export function subscribe(cb: () => void): () => void {
   listeners.add(cb);
   return () => {
     listeners.delete(cb);
+  };
+}
+
+export function subscribeStop(cb: () => void): () => void {
+  stopListeners.add(cb);
+  return () => {
+    stopListeners.delete(cb);
   };
 }
 
@@ -181,6 +189,7 @@ export function stopAll() {
     }
   }
   sources.clear();
+  stopListeners.forEach((fn) => fn());
 }
 
 function begin(space = 0.08, level = 1) {

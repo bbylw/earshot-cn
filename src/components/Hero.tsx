@@ -113,7 +113,7 @@ export function Hero() {
               </div>
               <div>
                 <dt className="label text-muted">渲染结果</dt>
-                <dd className="mt-1 font-serif text-xl font-black md:text-2xl">归你所有</dd>
+                <dd className="mt-1 font-serif text-xl font-black md:text-2xl">归用户所有</dd>
               </div>
             </dl>
           </motion.div>

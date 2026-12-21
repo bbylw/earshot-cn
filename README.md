@@ -4,7 +4,7 @@
 
 earshot 为听不见声音的编程智能体制作音效。智能体用文字提出请求，earshot 从 922 个设计的目录中作答——其中大多数写实的设计，是把真实录过的声音用代码重建——并为最合适的那一个渲染出一个全新的版本。目录里没有的东西，回答会直截了当地说明，然后 `earshot build` 用录音部件把它拼出来：智能体用文字点名各个部件，earshot 为每个部件找到一段录音，把它们排成一份配方，再用自己的耳朵（一个聆听模型）去听结果，说出它有多贴合、还差在哪里。earshot 也能听任何声音文件，并用文字和数字把它描述出来。
 
-它是为 Claude Code 这类编写界面、游戏和影片代码的智能体，以及与它们共事的人而做的。它以命令行、Python 包、MCP 服务器和 Claude Code 插件的形式运行在你自己电脑的 CPU 上，它做出的每一个声音都归你使用。
+它是为 Claude Code 这类编写界面、游戏和影片代码的智能体，以及与它们共事的人而做的。它以命令行、Python 包、MCP 服务器和 Claude Code 插件的形式运行在本地电脑的 CPU 上，它做出的每一个声音都归使用者所有。
 
 ```
 $ earshot make "three variations of a footstep on gravel" -o step.ogg
@@ -24,11 +24,11 @@ pip install "earshot @ git+https://github.com/Leonxlnx/earshot"   # 工具本体
 
 请从 GitHub 安装：PyPI 上的 `earshot` 这个名字属于另一个项目。
 
-[earshot 官网](https://leonxlnx.github.io/earshot-site/)可以在浏览器里播放全部 922 个声音。
+[earshot 英文介绍页](https://leonxlnx.github.io/earshot-site/)可以在浏览器里播放全部 922 个声音。
 
 盒子里面有什么：
 
-- **制作声音**（`earshot make`）：一个包含 384 个家族、922 个设计的目录，收纳了界面声音、日常拟音、环境声床、游戏声音、芯片音、鼓、影视与动效，以及三段短音乐循环。其中 309 个学自 692 段公有领域录音；仓库里没有任何音频文件，每个声音都是在被请求时由代码渲染出来的。现成的一套（set）可以一次调用就为一个 App、一款游戏或一部影片备齐声音。
+- **制作声音**（`earshot make`）：一个包含 384 个家族、922 个设计的目录，收纳了界面声音、日常拟音、环境声床、游戏声音、芯片音、鼓、影视与动效，以及三段短音乐循环。其中 309 个学自 692 段公有领域录音；项目源码不内置任何音频文件，每个声音都是在被请求时由代码渲染出来的。现成的一套（set）可以一次调用就为一个 App、一款游戏或一部影片备齐声音。
 - **造出缺失的声音**（`earshot build`、配方）：用录音部件做成的声音，排成一份小小的 JSON 配方（撒点、重复、弯音高、从旁经过、脉动、拉长），由聆听模型来听并调参。随附一本 99 份配方的食谱。
 - **聆听**（附加包）：一个文件听起来像什么、与一段描述有多贴合、一段长录音里最好的时刻在哪里、听起来是录的还是合成的，以及一部影片声轨的逐秒记录。
 - **影视声音工具**：一个以代码储存的 252 个音效的声效库、影视声音套装、一个靠聆听来写合成代码的搜索器（`forge`），以及把一段录音变成代码的 `fit`。
@@ -43,7 +43,7 @@ pip install "earshot @ git+https://github.com/Leonxlnx/earshot"   # 工具本体
 - [影视声音：声效库、套装、forge、fit](#film-sound)
 - [在智能体里使用它](#use-it-from-an-agent)：MCP 服务器、Claude Code 插件、Python、技能
 - [它有多好](#how-good-is-it)与[边界](#limits)
-- [历史](#history)、[仓库地图](#repo-map)、[许可](#licence)
+- [历史](#history)、[代码结构](#code-map)、[许可](#licence)
 
 <a id="install"></a>
 
@@ -68,7 +68,7 @@ earshot make "a soft success sound" -o success.wav
 | `listen`  | torch、transformers、librosa；两个聆听模型（下载约 1.1 GB，占盘约 2.2 GB）在首次使用时下载 | `describe`、`match`、`rank`、`find`、`compare`、`ab`、`realness`、`timeline`、`critique`、`profile`、`make --listen`，以及 `build` 的耳朵 |
 | `measure` | librosa                                                                                    | 不加载模型时的 `measure` 和 `find`                                                                                                        |
 | `images`  | matplotlib、pillow                                                                         | `sheet`、`gallery`、视频的帧与图表                                                                                                        |
-| `llm`     | requests                                                                                   | 可选的 Gemini 点评（`earshot llm`，用你自己的 API 密钥）                                                                                  |
+| `llm`     | requests                                                                                   | 可选的 Gemini 点评（`earshot llm`，使用自有 API 密钥）                                                                                    |
 | `all`     | 以上全部附加包                                                                             |                                                                                                                                           |
 
 如果某个调用需要某个尚未安装的附加包，它会用一句话停下：点名缺少的包，并给出补上它的 `pip install` 命令；`earshot doctor` 会列出已经装了什么。默认源里的 torch 在 Linux 上很大（会带上 CUDA），CPU 版本要小得多：
@@ -167,7 +167,7 @@ also: fire/large, fire/small, fire/whoosh
 
 ### 为 App、游戏或影片准备的一整套
 
-现成的一套（set）用一次调用做出某类产品需要的声音，并附带 `manifest.json`：`ui`（17 个界面声音）、`game`（22 个：菜单、奖励、短乐句、动作）、`arcade`（16 个芯片音）和 `film`（17 个动效设计的声音）。一套里的每个单声都和单独制作时一样响，只会被调低，好让最响的一个也不比最轻的高出 2.5 dB。用一份 JSON 规格可以把自己的声音加进一套，也可以只列出你自己的声音（`earshot make --spec sounds.json`，MCP 工具 `make_set`）。
+现成的一套（set）用一次调用做出某类产品需要的声音，并附带 `manifest.json`：`ui`（17 个界面声音）、`game`（22 个：菜单、奖励、短乐句、动作）、`arcade`（16 个芯片音）和 `film`（17 个动效设计的声音）。一套里的每个单声都和单独制作时一样响，只会被调低，好让最响的一个也不比最轻的高出 2.5 dB。用一份 JSON 规格可以把自有声音加进一套，也可以只列出指定的声音（`earshot make --spec sounds.json`，MCP 工具 `make_set`）。
 
 ```
 $ earshot make --set ui -o public/sounds --format webm,mp3 --sprite sprite
@@ -249,10 +249,10 @@ built from parts by the cookbook recipe car_crash: no design of the catalogue is
 | `timeline FILE [--video V] [--cues C]` | 带时间、电平与标签的事件，段落、响度、节拍网格，以及声音与画面剪点和提示点的同步   |
 | `sheet FILE -o out.png`                | 给会读图的智能体准备的一张标注图（帧、段落、事件、频谱图、响度、同步）             |
 | `critique FILE [--video V]`            | 对照 7 部专业发布影片的画像给出的发布影片评分卡，附带带时间戳的修改建议            |
-| `profile REFS... -o p.json`            | 用你欣赏的影片建立你自己的参考画像                                                 |
+| `profile REFS... -o p.json`            | 用欣赏的影片建立参考画像                                                           |
 | `measure FILE`                         | 只做测量、不加载模型：LUFS、真峰值、LRA、包络、频谱、速度与调性                    |
 | `doctor [--load]`                      | 安装情况、模型、数据文件与 CPU 设置                                                |
-| `llm FILE --yes-upload`                | 可选的音频语言模型（Gemini）点评，只在你有自己的密钥并同意时才进行                 |
+| `llm FILE --yes-upload`                | 可选的音频语言模型（Gemini）点评，只在配置自有密钥并确认上传时才进行               |
 
 每次 CLI 调用都是一个新进程，要先加载模型（约 20 到 40 秒）；`make`、`sounds`、`recipe`、`pack`、`measure`、`sfx` 和 `kit` 一个模型都不加载。要聆听不止几次，请用 MCP 服务器（模型会一直留在内存里），或者写一个 Python 脚本，用 `from earshot import api`。错误只在 stderr 上占一行（`earshot <command>: error: ...`，退出码 1）。
 
@@ -290,7 +290,7 @@ earshot forge keypress --refs path/to/real/keypresses/ --budget 144 --variants 4
 earshot gallery out/forge_v2 -o out/gallery/gallery.html     # <category>/final/*.wav，每个类别一张卡片
 ```
 
-参考录音有各自的许可，不在这个仓库里：请用 `--refs DIR` 带上你自己的。没有参考时，评审器以设计模式运行。
+参考录音有各自的许可，不在项目源码中：请用 `--refs DIR` 指定自有参考录音。没有参考时，评审器以设计模式运行。
 
 在一次把五个 forge 声音和真实录音放在一起的盲测里，一位听者 15 次中挑中合成声音 8 次，和瞎猜一样。搜索优化的是 earshot 自己的模型，而那些模型可以被讨好，声音却未必变得更好：判断一个 forge 出来的声音，要看不依赖模型的测量、与参考并排的频谱图，以及真人的盲测。
 
@@ -336,7 +336,7 @@ claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- /path/to/earshot/.ve
 
 ### Claude Code 插件
 
-这个仓库本身也是一个 Claude Code 插件，并且自带市场。请先安装带 `mcp` 附加包的工具（见上）：插件会启动你 PATH 上的 `earshot`，不自己安装任何东西。然后在 Claude Code 里：
+这个项目本身也是一个 Claude Code 插件，并且自带市场。请先安装带 `mcp` 附加包的工具（见上）：插件会启动 PATH 上的 `earshot`，不自己安装任何东西。然后在 Claude Code 里：
 
 ```
 /plugin marketplace add Leonxlnx/earshot
@@ -405,9 +405,9 @@ from earshot import api   # 一个命名空间里的全部接口：api.make、ap
 
 所有改动：[CHANGELOG.md](https://github.com/Leonxlnx/earshot/blob/main/CHANGELOG.md)。
 
-<a id="repo-map"></a>
+<a id="code-map"></a>
 
-## 仓库地图
+## 代码结构
 
 ```
 earshot/            包本体：命令行、Python API、MCP 服务器、CPU 模型封装
@@ -432,7 +432,7 @@ eval/               各领域的评测脚本与结果（见 eval/README.md）
 tests/              pytest：默认快速、不加载模型；--slow 会加载模型并渲染较长的设计
 ```
 
-这个仓库里不保存任何音频或视频。学习的声音是从公有领域录音中分析出来的数字，而不是录音本身。评测数据（有许可的录音与第三方影片）不会被再分发；只提交推导出的数字。
+项目不保存任何音频或视频。学习的声音是从公有领域录音中分析出来的数字，而不是录音本身。评测数据（有许可的录音与第三方影片）不会被再分发；只提交推导出的数字。
 
 <a id="licence"></a>
 
@@ -442,4 +442,4 @@ tests/              pytest：默认快速、不加载模型；--slow 会加载�
 [earshot/data/resyn/CREDITS.md](https://github.com/Leonxlnx/earshot/blob/main/earshot/data/resyn/CREDITS.md)、
 [earshot/data/textures/CREDITS.md](https://github.com/Leonxlnx/earshot/blob/main/earshot/data/textures/CREDITS.md)、
 [earshot/data/drums/CREDITS.md](https://github.com/Leonxlnx/earshot/blob/main/earshot/data/drums/CREDITS.md) 和
-[earshot/data/notes/CREDITS.md](https://github.com/Leonxlnx/earshot/blob/main/earshot/data/notes/CREDITS.md) 里；CC0 并不要求署名，这些文件仍然记着。声效库里拟合的声音来自 CC0 录音（[docs/CREDITS_FIT.md](https://github.com/Leonxlnx/earshot/blob/main/docs/CREDITS_FIT.md)）；你对自己的录音做 fit，结果沿用那段录音的许可。模型由各自作者按各自的许可提供下载：CLAP（`laion/larger_clap_general`）为 Apache-2.0，AST（`MIT/ast-finetuned-audioset-10-10-0.4593`）为 BSD-3-Clause。`skills/real-sound/scripts/master.py` 取自同一位作者的 Cinetic 技能。
+[earshot/data/notes/CREDITS.md](https://github.com/Leonxlnx/earshot/blob/main/earshot/data/notes/CREDITS.md) 里；CC0 并不要求署名，这些文件仍然记着。声效库里拟合的声音来自 CC0 录音（[docs/CREDITS_FIT.md](https://github.com/Leonxlnx/earshot/blob/main/docs/CREDITS_FIT.md)）；对自有录音做 fit，结果沿用那段录音的许可。模型由各自作者按各自的许可提供下载：CLAP（`laion/larger_clap_general`）为 Apache-2.0，AST（`MIT/ast-finetuned-audioset-10-10-0.4593`）为 BSD-3-Clause。`skills/real-sound/scripts/master.py` 取自同一位作者的 Cinetic 技能。

@@ -25,8 +25,23 @@ export function ShipSection() {
   const [tab, setTab] = useState(INSTALL_TABS[0].id);
   const current = INSTALL_TABS.find((t) => t.id === tab) ?? INSTALL_TABS[0];
 
+  const onTabKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const idx = INSTALL_TABS.findIndex((t) => t.id === tab);
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % INSTALL_TABS.length;
+    if (e.key === "ArrowLeft") next = (idx - 1 + INSTALL_TABS.length) % INSTALL_TABS.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = INSTALL_TABS.length - 1;
+    const target = INSTALL_TABS[next];
+    setTab(target.id);
+    requestAnimationFrame(() => document.getElementById(`install-tab-${target.id}`)?.focus());
+  };
+
   return (
-    <section id="install" className="scroll-mt-16 border-t border-line bg-ink-2/40 py-24 md:py-32">
+    <section id="install" className="border-t border-line bg-ink-2/40 py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="07"
@@ -41,8 +56,7 @@ export function ShipSection() {
           lead={
             <>
               一个界面、一款游戏、一部影片需要的不是一条音效，而是一整套互相协调的声音。earshot
-              用一次调用做出整组，附带清单，可以直接放进项目； 也可以用 JSON
-              规格只做你自己的那几条。
+              用一次调用做出整组，附带清单，可以直接放进项目； 也可以用 JSON 规格只做指定的那几条。
             </>
           }
         />
@@ -96,13 +110,17 @@ export function ShipSection() {
               className="flex gap-1.5 overflow-x-auto border-b border-line px-4 py-3 no-scrollbar md:px-5"
               role="tablist"
               aria-label="安装方式"
+              onKeyDown={onTabKey}
             >
               {INSTALL_TABS.map((t) => (
                 <button
                   key={t.id}
+                  id={`install-tab-${t.id}`}
                   type="button"
                   role="tab"
                   aria-selected={t.id === tab}
+                  aria-controls="install-panel"
+                  tabIndex={t.id === tab ? 0 : -1}
                   onClick={() => setTab(t.id)}
                   className={`chip shrink-0 ${t.id === tab ? "border-lime bg-lime text-ink hover:text-ink" : ""}`}
                 >
@@ -110,7 +128,12 @@ export function ShipSection() {
                 </button>
               ))}
             </div>
-            <div className="bg-ink/70 px-4 py-5 md:px-6 md:py-6">
+            <div
+              id="install-panel"
+              role="tabpanel"
+              aria-labelledby={`install-tab-${tab}`}
+              className="bg-ink/70 px-4 py-5 md:px-6 md:py-6"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <pre className="code-scroll min-w-0 flex-1 overflow-x-auto font-mono text-[11.5px] leading-[1.95] whitespace-pre-wrap break-words text-paper/85 md:text-[12.5px]">
                   {current.code}

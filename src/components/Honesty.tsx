@@ -5,7 +5,7 @@ export function Honesty() {
   return (
     <section
       id="honesty"
-      className="relative scroll-mt-16 overflow-hidden bg-paper py-24 text-[#11110e] md:py-32"
+      className="relative overflow-hidden bg-paper py-24 text-[#11110e] md:py-32"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -108,10 +108,10 @@ export function Honesty() {
             </p>
           </div>
           <div>
-            <span className="label text-[#11110e]/55">你的声音</span>
+            <span className="label text-[#11110e]/55">归属与使用</span>
             <p className="mt-2 text-[13.5px] leading-[1.9] text-[#11110e]/75">
-              earshot 渲染的一切都属于渲染它的人：个人、商用皆可，无需署名。你用自己的录音做
-              fit，拟合结果沿用那段录音的许可。
+              earshot 渲染的一切都归调用者：个人、商用皆可，无需署名。使用自有录音做 fit，
+              拟合结果沿用那段录音的许可。
             </p>
           </div>
           <div>

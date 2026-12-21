@@ -14,6 +14,15 @@ import { registerLenis } from "./lib/scroll";
 
 export default function App() {
   useEffect(() => {
+    if (!window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const raf = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
     registerLenis(lenis);
@@ -32,8 +41,11 @@ export default function App() {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        跳到主要内容
+      </a>
       <Nav />
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero />
         <SoundWall />
         <MakeSection />

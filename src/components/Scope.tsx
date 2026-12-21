@@ -3,7 +3,8 @@ import { fillWaveform, hasActiveAudio } from "../audio/engine";
 
 /**
  * The hero oscilloscope. It idles as a slow synthetic wave and switches to the
- * live analyser output whenever any sound on the page is playing.
+ * live analyser output whenever any sound on the page is playing. Rendering is
+ * paused while offscreen or when reduced motion is requested.
  */
 export function Scope({ className = "h-44 md:h-56" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -15,9 +16,12 @@ export function Scope({ className = "h-44 md:h-56" }: { className?: string }) {
     if (!ctx) return;
 
     let raf = 0;
+    let visible = true;
     let w = 0;
     let h = 0;
     const buf = new Uint8Array(1024);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduce = motion.matches;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -27,15 +31,11 @@ export function Scope({ className = "h-44 md:h-56" }: { className?: string }) {
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFrame(performance.now());
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
 
-    const render = (timeMs: number) => {
-      raf = requestAnimationFrame(render);
+    const drawFrame = (timeMs: number) => {
       const t = timeMs / 1000;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       ctx.clearRect(0, 0, w, h);
 
       // frame ticks
@@ -111,11 +111,52 @@ export function Scope({ className = "h-44 md:h-56" }: { className?: string }) {
         ctx.fill();
       }
     };
-    raf = requestAnimationFrame(render);
+
+    const loop = (time: number) => {
+      drawFrame(time);
+      raf = visible && !reduce ? requestAnimationFrame(loop) : 0;
+    };
+
+    const start = () => {
+      if (!raf && visible && !reduce) raf = requestAnimationFrame(loop);
+    };
+
+    resize();
+    start();
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          drawFrame(performance.now());
+          start();
+        } else if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { rootMargin: "80px 0px" },
+    );
+    io.observe(canvas);
+
+    const onMotion = () => {
+      reduce = motion.matches;
+      if (reduce && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      drawFrame(performance.now());
+      start();
+    };
+    motion.addEventListener("change", onMotion);
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
+      motion.removeEventListener("change", onMotion);
     };
   }, []);
 

@@ -87,7 +87,7 @@ function FindStrip() {
 
 export function ListenSection() {
   return (
-    <section id="listen" className="scroll-mt-16 border-t border-line py-24 md:py-32">
+    <section id="listen" className="border-t border-line py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="06"
@@ -115,7 +115,8 @@ export function ListenSection() {
                   &quot;a clicky blue switch keyboard&quot; &quot;a mouse click&quot;
                 </div>
                 <div className="mt-1.5 break-words text-paper">
-                  -&gt; <span className="font-bold text-lime">strong</span>{" "}
+                  <span className="text-muted">rating:</span>{" "}
+                  <span className="font-bold text-lime">strong</span>{" "}
                   <span className="text-muted">
                     (z +3.7; would rank #2 among 322 vocabulary descriptions)
                   </span>
@@ -198,7 +199,7 @@ export function ListenSection() {
             <p className="mt-5 font-mono text-[11px] leading-relaxed text-muted-2">
               每个 CLI 调用都是新进程，要先加载模型（约 20–40 秒）；要做很多次聆听，用 MCP
               服务器或一段 Python 脚本，模型会常驻。 make、sounds、recipe、pack、measure、sfx、kit
-              不加载模型。另有 doctor、profile、llm（自带 Gemini 密钥、需你同意才上传）三个命令。
+              不加载模型。另有 doctor、profile、llm（使用自有 Gemini 密钥、确认后才上传）三个命令。
             </p>
           </Reveal>
         </div>

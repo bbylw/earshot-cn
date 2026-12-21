@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, RotateCcw, Square } from "lucide-react";
-import { playAxes, stopAll, type Axes, type BaseId } from "../audio/engine";
+import { playAxes, stopAll, subscribeStop, type Axes, type BaseId } from "../audio/engine";
 import { AXES, AXIS_PRESETS, type AxisKey } from "../data/site";
 import { EqBars } from "./ui";
 
@@ -33,7 +33,9 @@ export function AxesLab() {
   const baseRef = useRef(base);
 
   useEffect(() => {
+    const off = subscribeStop(() => setPlaying(false));
     return () => {
+      off();
       if (debounce.current) window.clearTimeout(debounce.current);
       if (playTimer.current) window.clearTimeout(playTimer.current);
     };

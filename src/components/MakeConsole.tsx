@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Square, Terminal } from "lucide-react";
-import { playPreset, stopAll } from "../audio/engine";
+import { playPreset, stopAll, subscribeStop } from "../audio/engine";
 import { MAKE_PRESETS, type MakePreset, type PresetId } from "../data/site";
 import { EqBars } from "./ui";
 
@@ -24,39 +24,49 @@ function lineTone(line: string) {
 
 /** One run of the demo terminal. Remounted (via key) whenever the preset changes. */
 function TerminalRun({ preset }: { preset: MakePreset }) {
-  const [typed, setTyped] = useState("");
-  const [shown, setShown] = useState(0);
+  const reduceMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [typed, setTyped] = useState(() => (reduceMotion ? preset.cmd : ""));
+  const [shown, setShown] = useState(() => (reduceMotion ? preset.out.length : 0));
   const [playing, setPlaying] = useState(false);
   const timers = useRef<number[]>([]);
   const playTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    if (reduceMotion) return;
     const ids: number[] = [];
     const timeouts: number[] = [];
     let i = 0;
     const typer = window.setInterval(() => {
-      i = Math.min(preset.cmd.length, i + 2);
+      i = Math.min(preset.cmd.length, i + 3);
       setTyped(preset.cmd.slice(0, i));
       if (i >= preset.cmd.length) {
         window.clearInterval(typer);
         const t1 = window.setTimeout(() => {
           preset.out.forEach((_, idx) => {
-            const t2 = window.setTimeout(() => setShown(idx + 1), idx * 110);
+            const t2 = window.setTimeout(() => setShown(idx + 1), idx * 75);
             timeouts.push(t2);
             timers.current.push(t2);
           });
-        }, 240);
+        }, 160);
         timeouts.push(t1);
         timers.current.push(t1);
       }
-    }, 16);
+    }, 14);
     ids.push(typer);
     timers.current.push(typer);
     return () => {
       ids.forEach((id) => window.clearInterval(id));
       timeouts.forEach((id) => window.clearTimeout(id));
     };
-  }, [preset]);
+  }, [preset, reduceMotion]);
+
+  useEffect(() => {
+    return subscribeStop(() => {
+      setPlaying(false);
+      if (playTimer.current) window.clearTimeout(playTimer.current);
+    });
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -130,6 +140,27 @@ export function MakeConsole() {
   const [presetId, setPresetId] = useState<PresetId>("knock");
   const preset = MAKE_PRESETS.find((p) => p.id === presetId) ?? MAKE_PRESETS[0];
 
+  const selectPreset = (next: PresetId) => {
+    if (next === presetId) return;
+    stopAll();
+    setPresetId(next);
+  };
+
+  const onTabKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const idx = MAKE_PRESETS.findIndex((p) => p.id === presetId);
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % MAKE_PRESETS.length;
+    if (e.key === "ArrowLeft") next = (idx - 1 + MAKE_PRESETS.length) % MAKE_PRESETS.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = MAKE_PRESETS.length - 1;
+    const target = MAKE_PRESETS[next];
+    selectPreset(target.id);
+    requestAnimationFrame(() => document.getElementById(`make-tab-${target.id}`)?.focus());
+  };
+
   return (
     <div className="panel overflow-hidden bg-[#10100c]/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
@@ -147,18 +178,22 @@ export function MakeConsole() {
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 px-4 pt-3 pb-1" role="tablist" aria-label="示例请求">
+      <div
+        className="flex flex-wrap gap-1.5 px-4 pt-3 pb-1"
+        role="tablist"
+        aria-label="示例请求"
+        onKeyDown={onTabKey}
+      >
         {MAKE_PRESETS.map((p) => (
           <button
             key={p.id}
+            id={`make-tab-${p.id}`}
             type="button"
             role="tab"
             aria-selected={p.id === presetId}
-            onClick={() => {
-              if (p.id === presetId) return;
-              stopAll();
-              setPresetId(p.id);
-            }}
+            aria-controls="make-panel"
+            tabIndex={p.id === presetId ? 0 : -1}
+            onClick={() => selectPreset(p.id)}
             className={`chip ${p.id === presetId ? "border-lime bg-lime text-ink hover:text-ink" : ""}`}
           >
             {p.chip}
@@ -166,7 +201,9 @@ export function MakeConsole() {
         ))}
       </div>
 
-      <TerminalRun key={preset.id} preset={preset} />
+      <div id="make-panel" role="tabpanel" aria-labelledby={`make-tab-${preset.id}`}>
+        <TerminalRun key={preset.id} preset={preset} />
+      </div>
     </div>
   );
 }

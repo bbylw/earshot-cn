@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Play, Square } from "lucide-react";
-import { playRecipe, stopAll } from "../audio/engine";
+import { playRecipe, stopAll, subscribeStop } from "../audio/engine";
 import { RECIPE_DEMOS, RECIPE_FIELDS, type RecipeId } from "../data/site";
 import { CopyButton, EqBars, JsonBlock, Reveal, SectionHead } from "./ui";
 
@@ -13,7 +13,12 @@ function RecipeStudio() {
   const demo = RECIPE_DEMOS.find((d) => d.id === id) ?? RECIPE_DEMOS[0];
 
   useEffect(() => {
+    const off = subscribeStop(() => {
+      setPlaying(false);
+      setProgress(0);
+    });
     return () => {
+      off();
       stopAll();
     };
   }, []);
@@ -35,13 +40,13 @@ function RecipeStudio() {
       return;
     }
     setProgress(0);
-    setPlaying(true);
     playRecipe(demo.id, (t) => {
       setProgress(t);
       if (t >= demo.duration) {
         setPlaying(false);
       }
     });
+    setPlaying(true);
   };
 
   const recipeJson = {
@@ -312,7 +317,7 @@ function ZMeter() {
 
 export function BuildSection() {
   return (
-    <section id="build" className="scroll-mt-16 border-t border-line bg-ink-2/40 py-24 md:py-32">
+    <section id="build" className="border-t border-line bg-ink-2/40 py-24 md:py-32">
       <div className="shell">
         <SectionHead
           no="05"
@@ -373,11 +378,11 @@ export function BuildSection() {
                   ],
                   [
                     "调 20 轮",
-                    "把部件里的「soft」换算成电平，降低隆隆声；scatter.rate 16.5 → 26.2，pitch 2 → 1.33……贴合度从 z +3.16 升到 +3.72。",
+                    "把部件里的「soft」换算成电平，降低隆隆声；scatter.rate 由 16.5 调到 26.2，pitch 由 2 调到 1.33……贴合度从 z +3.16 升到 +3.72。",
                   ],
                   [
                     "留下余地",
-                    "「still off: nothing the measures find; a person should listen once」——指标没问题了，仍然提醒你亲耳听一遍。",
+                    "「still off: nothing the measures find; a person should listen once」——指标没问题了，仍然提醒由人耳复核。",
                   ],
                 ].map(([title, desc], i) => (
                   <li key={title} className="flex gap-3.5">
@@ -419,7 +424,7 @@ export function BuildSection() {
               </div>
               <div className="border-t border-line px-4 py-3 font-mono text-[10.5px] leading-relaxed text-muted-2 md:px-6">
                 配方渲染不加载模型；聆听（fit、heard as、second ear）需要额外安装 listen
-                附加包。没有聆听模型时，build 仍会起草、渲染、检查并测量，然后告诉你它没有听见。
+                附加包。没有聆听模型时，build 仍会起草、渲染、检查并测量，然后明确说明它没有听见。
               </div>
             </div>
           </div>
