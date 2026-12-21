@@ -53,16 +53,16 @@ export function SectionHead({
         <span className={`size-1.5 rotate-45 ${light ? "bg-[#11110e]" : "bg-lime"}`} />
         <span className="label opacity-80">{en}</span>
         <span
-          className={`ml-auto hidden h-px flex-1 sm:block ${light ? "bg-[#11110e]/15" : "bg-line"}`}
+          className={`ml-auto h-px flex-1 ${light ? "bg-[#11110e]/15" : "bg-line"}`}
+          aria-hidden="true"
         />
-        <span className="label hidden opacity-45 sm:inline">EARSHOT · v1.0.0</span>
       </div>
-      <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-12 md:gap-10">
-        <h2 className="display text-[clamp(2.1rem,5.2vw,4.4rem)] md:col-span-7">{title}</h2>
+      <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-12 md:items-end md:gap-10">
+        <h2 className="display text-[clamp(2.35rem,5.6vw,5rem)] md:col-span-7">{title}</h2>
         {lead && (
           <div
-            className={`max-w-xl text-[15px] leading-[1.95] md:col-span-5 md:pt-2 md:text-base ${
-              light ? "text-[#11110e]/70" : "text-muted"
+            className={`max-w-lg text-[14.5px] leading-[1.95] md:col-span-5 md:justify-self-end md:text-[15.5px] ${
+              light ? "text-[#11110e]/65" : "text-muted"
             }`}
           >
             {lead}

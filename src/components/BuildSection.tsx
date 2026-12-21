@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play, Square } from "lucide-react";
+import { Play, Plus, Square } from "lucide-react";
 import { playRecipe, stopAll, subscribeStop } from "../audio/engine";
 import { RECIPE_DEMOS, RECIPE_FIELDS, type RecipeId } from "../data/site";
 import { CopyButton, EqBars, JsonBlock, Reveal, SectionHead } from "./ui";
@@ -273,39 +273,25 @@ function ZMeter() {
           <div className="tnum font-mono text-[13px] text-paper/70">horse/neigh · z +2.61</div>
         </div>
       </div>
-      <div className="relative mt-4 h-10">
-        <div className="absolute inset-x-0 top-4 h-1 rounded-full bg-line" />
+      <div className="relative mt-4 h-7">
+        <div className="absolute inset-x-0 top-3 h-1 rounded-full bg-line" />
         <div
-          className="absolute top-4 left-0 h-1 rounded-full bg-lime"
+          className="absolute top-3 left-0 h-1 rounded-full bg-lime"
           style={{ width: pos(3.72) }}
         />
-        <div className="absolute top-1 left-0 h-7 w-px bg-orange" style={{ left: pos(2.61) }} />
+        <div className="absolute top-1 h-5 w-px bg-orange" style={{ left: pos(2.61) }} />
+        <div className="absolute top-1 h-5 w-px bg-paper/40" style={{ left: pos(3.0) }} />
         <div
-          className="absolute top-0 left-0 flex -translate-x-1/2 flex-col items-center"
-          style={{ left: pos(2.61) }}
-        >
-          <span className="font-mono text-[9px] whitespace-nowrap text-orange">2.61</span>
-        </div>
-        <div
-          className="absolute top-0 left-0 h-full w-px bg-lime"
-          style={{ left: pos(3.0), opacity: 0.55 }}
-        />
-        <div
-          className="absolute top-6 left-0 -translate-x-1/2 font-mono text-[9px] whitespace-nowrap text-muted-2"
-          style={{ left: pos(3.0) }}
-        >
-          门槛 3.0
-        </div>
-        <div
-          className="absolute top-8 left-0 size-2 -translate-x-1/2 rotate-45 bg-lime"
+          className="absolute top-[18px] size-2 -translate-x-1/2 rotate-45 bg-lime"
           style={{ left: pos(3.72) }}
         />
-        <span
-          className="absolute top-0 font-mono text-[9px] text-lime"
-          style={{ left: `calc(${pos(3.72)} + 8px)` }}
-        >
-          3.72
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[9.5px] text-muted-2">
+        <span>
+          <span className="text-orange">2.61</span> 目录里最近
         </span>
+        <span>门槛 3.0</span>
+        <span className="text-lime">3.72 配方</span>
       </div>
       <p className="mt-3 font-mono text-[10.5px] leading-relaxed text-muted-2">
         “sounds like it” 需要：声音干净、z ≥ 3.0、比 make 会给出的设计高
@@ -316,11 +302,14 @@ function ZMeter() {
 }
 
 export function BuildSection() {
+  const [field, setField] = useState(0);
+  const currentField = RECIPE_FIELDS.at(field) ?? RECIPE_FIELDS[0];
+
   return (
-    <section id="build" className="border-t border-line bg-ink-2/40 py-24 md:py-32">
+    <section id="build" className="border-t border-line bg-ink-2/40 py-20 md:py-28">
       <div className="shell">
         <SectionHead
-          no="05"
+          no="03"
           en="BUILD · 配方"
           title={
             <>
@@ -333,9 +322,9 @@ export function BuildSection() {
             <>
               当目录里没有这件东西，回答会直说，并叫来{" "}
               <span className="font-mono text-[13px] text-lime">earshot build</span>：
-              给每个部件找一段录音，把它们摆成一份小 JSON
-              配方，用自己的耳朵（聆听模型）听一遍，再按种子搜索调数值。 食谱里随附 99 份配方，其中
-              59 份能独立回应请求，另外 40 份只是起点。
+              给每个部件找一段录音，摆成一份小 JSON
+              配方，用聆听模型对照原话听一遍，再按种子搜索调数值。食谱里随附 99 份配方，其中 59
+              份能独立回应请求，另外 40 份只是起点。
             </>
           }
         />
@@ -344,90 +333,139 @@ export function BuildSection() {
           <RecipeStudio />
         </Reveal>
 
-        <Reveal delay={0.06} className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {RECIPE_FIELDS.map((f) => (
-            <div key={f.name} className="rounded-xl border border-line bg-panel/60 p-3.5">
-              <code className="font-mono text-[12px] text-lime">{f.name}</code>
-              <p className="mt-1.5 text-[12.5px] leading-[1.8] text-muted">{f.zh}</p>
+        <Reveal delay={0.05} className="mt-5">
+          <div className="overflow-hidden rounded-2xl border border-line bg-panel/60">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-3.5 md:px-5">
+              <span className="label text-muted">一份配方，八个旋钮</span>
+              <div className="flex flex-wrap gap-1.5 md:ml-auto">
+                {RECIPE_FIELDS.map((f, i) => (
+                  <button
+                    key={f.name}
+                    type="button"
+                    onClick={() => setField(i)}
+                    aria-pressed={field === i}
+                    className={`chip ${field === i ? "border-lime bg-lime text-ink hover:text-ink" : ""}`}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
             </div>
-          ))}
+            <div className="grid gap-3 px-4 py-5 md:grid-cols-12 md:items-center md:gap-6 md:px-5">
+              <code className="font-serif text-[1.7rem] leading-none font-black text-lime md:col-span-3">
+                {currentField.name}
+              </code>
+              <p className="text-[13.5px] leading-[1.9] text-paper/80 md:col-span-8">
+                {currentField.zh}
+              </p>
+              <span className="hidden font-mono text-[10px] text-muted-2 md:col-span-1 md:justify-self-end">
+                {String(field + 1).padStart(2, "0")} / 08
+              </span>
+            </div>
+          </div>
         </Reveal>
 
-        <Reveal delay={0.08} className="mt-10">
-          <div className="panel grid overflow-hidden lg:grid-cols-12">
-            <div className="px-5 py-6 md:px-8 md:py-8 lg:col-span-5">
-              <span className="label text-muted">REAL RUN · 一次真实的构建记录</span>
-              <h3 className="display mt-4 text-[clamp(1.8rem,3.2vw,2.7rem)]">
+        <Reveal delay={0.08} className="mt-12 md:mt-16">
+          <div className="grid gap-6 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-8">
+              <span className="label text-lime">REAL RUN · 一次真实的构建记录</span>
+              <h3 className="display mt-4 text-[clamp(2rem,4.4vw,3.8rem)]">
                 一场万马奔腾，
                 <br />
                 从三句大白话开始。
               </h3>
-              <p className="mt-4 text-[13.5px] leading-[1.95] text-muted">
-                目录里没有「万马奔腾」。智能体没有描述参数，而是像调音师一样点名三个部件：几百下马蹄声、6
-                秒、越来越响；底下垫一层低沉的隆隆声、要软；一匹马在远处叫两声。
-              </p>
-              <ol className="mt-6 space-y-4">
-                {[
-                  [
-                    "说出部件",
-                    "每个部件都找到了一段录音，并说明它把哪些词认成了什么、哪些词没听懂。",
-                  ],
-                  [
-                    "写成配方，听一遍",
-                    "先把声音渲染出来，再用聆听模型对照原话打分；第一版被判为「草图」，因为隆隆声盖住了蹄声。",
-                  ],
-                  [
-                    "调 20 轮",
-                    "把部件里的「soft」换算成电平，降低隆隆声；scatter.rate 由 16.5 调到 26.2，pitch 由 2 调到 1.33……贴合度从 z +3.16 升到 +3.72。",
-                  ],
-                  [
-                    "留下余地",
-                    "「still off: nothing the measures find; a person should listen once」——指标没问题了，仍然提醒由人耳复核。",
-                  ],
-                ].map(([title, desc], i) => (
-                  <li key={title} className="flex gap-3.5">
-                    <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-lime/50 font-mono text-[10px] text-lime">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <h4 className="text-[14px] font-medium text-paper">{title}</h4>
-                      <p className="mt-1 text-[13px] leading-[1.85] text-muted">{desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <ZMeter />
             </div>
+            <p className="text-[13.5px] leading-[1.95] text-muted md:col-span-4 md:pb-1">
+              目录里没有「万马奔腾」。三个部件被逐一找成录音，写成一份配方，再用聆听模型对照原话，调了
+              20 轮。
+            </p>
+          </div>
 
-            <div className="flex flex-col border-t border-line bg-ink/70 lg:col-span-7 lg:border-t-0 lg:border-l">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3 md:px-6">
-                <span className="label text-muted">build 日志 · README 节选</span>
-                <span className="font-mono text-[10px] text-muted-2">一次构建约 1 分钟</span>
+          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+            {[
+              {
+                k: "01",
+                title: "把请求拆成部件",
+                desc: "几百下马蹄声，6 秒，越来越响；底下垫一层低沉的隆隆声，要软；一匹马在远处叫两声。",
+              },
+              {
+                k: "02",
+                title: "写成配方，先听再用",
+                desc: "每个部件都落到一段录音，再拿出第一版声音对照原话打分——第一版被判为「草图」，因为隆隆声盖住了蹄声。",
+              },
+              {
+                k: "03",
+                title: "调 20 轮，留下余地",
+                desc: "把 soft 换算成电平，蹄声密度由 16.5 调到 26.2，音高由 2 调到 1.33；指标过了，仍提醒由人耳复核。",
+              },
+            ].map((step, i) => (
+              <div key={step.k} className="relative bg-panel/70 px-4 py-5 md:px-5 md:py-6">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-[11px] text-lime">{step.k}</span>
+                  <span className="font-mono text-[10px] text-muted-2">/ 03</span>
+                </div>
+                <h4 className="mt-3 font-serif text-[1.2rem] leading-snug font-black text-paper">
+                  {step.title}
+                </h4>
+                <p className="mt-2.5 text-[13px] leading-[1.9] text-muted">{step.desc}</p>
+                {i < 2 && (
+                  <span
+                    className="absolute top-6 -right-2 hidden size-4 rotate-45 border-t border-r border-line bg-panel md:block"
+                    aria-hidden="true"
+                  />
+                )}
               </div>
-              <div className="code-scroll flex-1 space-y-2 overflow-x-auto px-4 py-5 font-mono text-[10.8px] leading-[1.85] md:px-6 md:text-[11.5px]">
-                {BUILD_LOG.map((l, i) => (
-                  <p
-                    key={i}
-                    className={`break-words whitespace-pre-wrap ${
-                      l.tone === "lime"
-                        ? "text-lime"
-                        : l.tone === "orange"
-                          ? "text-orange"
-                          : l.tone === "muted"
-                            ? "text-muted"
-                            : "text-paper/85"
-                    }`}
-                  >
-                    {l.text}
-                  </p>
-                ))}
+            ))}
+          </div>
+
+          <details className="group mt-4 overflow-hidden rounded-2xl border border-line bg-panel/70 open:bg-panel/90">
+            <summary className="flex list-none cursor-pointer flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 transition-colors hover:bg-panel-2/40 md:px-5 [&::-webkit-details-marker]:hidden">
+              <span className="label text-paper/85">展开完整构建日志与贴合度</span>
+              <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                <span className="text-lime">z +3.72</span>
+                <span className="text-muted">20 轮</span>
+                <span className="text-muted">3 个部件</span>
+              </span>
+              <span className="inline-flex size-7 items-center justify-center rounded-full border border-line text-lime transition-transform group-open:rotate-45">
+                <Plus className="size-3.5" />
+              </span>
+            </summary>
+            <div className="border-t border-line">
+              <div className="grid lg:grid-cols-12">
+                <div className="border-b border-line bg-ink/70 lg:col-span-7 lg:border-r lg:border-b-0">
+                  <div className="flex items-center justify-between border-b border-line px-4 py-3 md:px-5">
+                    <span className="label text-muted">build 日志 · README 节选</span>
+                    <span className="font-mono text-[10px] text-muted-2">一次构建约 1 分钟</span>
+                  </div>
+                  <div className="code-scroll max-h-[420px] space-y-2 overflow-auto px-4 py-5 font-mono text-[10.8px] leading-[1.85] md:px-5 md:text-[11.5px]">
+                    {BUILD_LOG.map((l, i) => (
+                      <p
+                        key={i}
+                        className={`break-words whitespace-pre-wrap ${
+                          l.tone === "lime"
+                            ? "text-lime"
+                            : l.tone === "orange"
+                              ? "text-orange"
+                              : l.tone === "muted"
+                                ? "text-muted"
+                                : "text-paper/85"
+                        }`}
+                      >
+                        {l.text}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+                <div className="px-4 py-5 md:px-5 lg:col-span-5">
+                  <ZMeter />
+                </div>
               </div>
-              <div className="border-t border-line px-4 py-3 font-mono text-[10.5px] leading-relaxed text-muted-2 md:px-6">
+              <div className="border-t border-line px-4 py-3 font-mono text-[10.5px] leading-relaxed text-muted-2 md:px-5">
                 配方渲染不加载模型；聆听（fit、heard as、second ear）需要额外安装 listen
                 附加包。没有聆听模型时，build 仍会起草、渲染、检查并测量，然后明确说明它没有听见。
               </div>
             </div>
-          </div>
+          </details>
         </Reveal>
       </div>
     </section>

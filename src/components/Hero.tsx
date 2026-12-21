@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Play } from "lucide-react";
-import { HERO_STATS, MARQUEE_ITEMS } from "../data/site";
+import { HERO_STATS } from "../data/site";
 import { scrollToId } from "../lib/scroll";
 import { MakeConsole } from "./MakeConsole";
 import { Scope } from "./Scope";
@@ -14,10 +14,10 @@ export function Hero() {
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 30 },
+          initial: { opacity: 0, y: 28 },
           animate: { opacity: 1, y: 0 },
           transition: {
-            duration: 0.9,
+            duration: 0.85,
             delay,
             ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
           },
@@ -31,7 +31,7 @@ export function Hero() {
         aria-hidden="true"
       />
       <div
-        className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[560px] opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="dot-grid pointer-events-none absolute inset-x-0 top-0 h-[540px] opacity-35 [mask-image:linear-gradient(to_bottom,black,transparent)]"
         aria-hidden="true"
       />
 
@@ -47,13 +47,13 @@ export function Hero() {
           <span>给编程智能体的开源音效引擎</span>
           <span className="text-muted-2">/</span>
           <span className="text-muted">v1.0.0 · MIT</span>
-          <span className="hidden text-muted-2 sm:inline">/</span>
-          <span className="hidden text-muted sm:inline">CPU-ONLY · NO AUDIO MODEL · OFFLINE</span>
+          <span className="hidden text-muted-2 md:inline">/</span>
+          <span className="hidden text-muted md:inline">CPU-ONLY · NO AUDIO MODEL · OFFLINE</span>
         </motion.div>
 
         <motion.h1
           {...intro(0.08)}
-          className="display mt-7 text-[clamp(3.1rem,10.4vw,9.4rem)] text-paper"
+          className="display mt-6 text-[clamp(3rem,9.6vw,8.8rem)] text-paper md:mt-7"
         >
           把一句话，
           <br />
@@ -78,15 +78,14 @@ export function Hero() {
           。
         </motion.h1>
 
-        <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:gap-8 lg:gap-12">
-          <motion.div {...intro(0.16)} className="flex flex-col md:col-span-6">
-            <p className="max-w-xl text-[16.5px] leading-[2] text-paper/78 md:text-[17.5px]">
-              earshot 让写代码的智能体用一句话做出音效：智能体用文字提出请求，它从
-              <span className="text-paper"> 922 个声音设计</span>
+        <div className="mt-9 grid gap-9 md:mt-11 lg:grid-cols-12 lg:gap-10">
+          <motion.div {...intro(0.16)} className="flex flex-col lg:col-span-6">
+            <p className="max-w-xl text-[16px] leading-[1.95] text-paper/78 md:text-[17px]">
+              用一句话提出请求，earshot 从 <span className="text-paper">922 个声音设计</span>
               里挑出最合适的一个，在本地 CPU
-              上用代码现场渲染出一段全新的声音。目录里没有的，它会坦白说没有，再用录音部件现场拼一个。
+              上用代码现场渲染一段新声音。目录里没有的，就点名部件，用配方拼出来。
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <CopyButton
                 text={INSTALL_CMD}
                 label="复制安装命令"
@@ -98,75 +97,73 @@ export function Hero() {
                 <Play className="size-3.5 fill-current" />
                 看它怎么工作
               </button>
-              <span className="hidden font-mono text-[12px] text-paper/45 xl:inline">
-                # {INSTALL_CMD}
-              </span>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6 sm:gap-6">
-              <div>
-                <dt className="label text-muted">渲染</dt>
-                <dd className="mt-1 font-serif text-xl font-black md:text-2xl">几秒</dd>
-              </div>
-              <div>
-                <dt className="label text-muted">时长 · 响度</dt>
-                <dd className="mt-1 font-serif text-xl font-black md:text-2xl">自动检查</dd>
-              </div>
-              <div>
-                <dt className="label text-muted">渲染结果</dt>
-                <dd className="mt-1 font-serif text-xl font-black md:text-2xl">归用户所有</dd>
-              </div>
-            </dl>
+            <p className="mt-5 font-mono text-[11px] text-paper/40 md:text-[11.5px]">
+              CLI · Python · MCP · Claude Code 插件
+            </p>
           </motion.div>
 
-          <motion.div {...intro(0.24)} className="md:col-span-6">
+          <motion.div {...intro(0.24)} className="lg:col-span-6">
             <MakeConsole />
             <p className="mt-3 flex items-start gap-2 font-mono text-[10.5px] leading-relaxed text-muted-2">
               <WaveMark className="mt-0.5 h-3 w-5 shrink-0 text-muted-2" />
-              输出节选自在 GitHub 上公开的真实运行结果。试听声音由本页用 Web Audio
-              现场合成，用于示意，并非 earshot 渲染的音频文件。
+              终端输出节选自公开运行记录；试听由本页 Web Audio 现场合成，用于示意音色。
             </p>
           </motion.div>
         </div>
       </div>
 
-      <div className="relative mt-16 border-y border-line md:mt-20">
-        <div className="shell flex items-center justify-between py-2">
-          <span className="label text-muted">实时示波器 · 点击页面任意声音，波形即亮</span>
-          <span className="label hidden text-muted sm:inline">48 kHz · STEREO · LIVE</span>
-        </div>
-        <div className="border-t border-line bg-ink-2/60">
-          <Scope className="h-36 md:h-52" />
-        </div>
-      </div>
-
-      <div className="shell grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-5 md:py-14">
-        {HERO_STATS.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.05} className="flex flex-col">
-            <span className="tnum font-serif text-[2.6rem] leading-none font-black text-paper md:text-5xl">
-              {s.value}
-            </span>
-            <span className="mt-2 text-[13px] text-muted">{s.label}</span>
-          </Reveal>
-        ))}
-      </div>
-
-      <div className="marquee-paused overflow-hidden border-y border-lime bg-lime py-3 text-ink">
-        <div className="marquee">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-              {MARQUEE_ITEMS.map((item) => (
-                <span
-                  key={item}
-                  className="flex items-center font-mono text-[12.5px] font-bold tracking-wide"
-                >
-                  <span className="px-5">{item}</span>
-                  <span className="inline-block size-1.5 rotate-45 bg-ink" />
-                </span>
-              ))}
+      <motion.div
+        {...intro(0.3)}
+        className="relative mt-12 border-y border-line md:mt-16"
+        aria-label="实时波形与目录数据"
+      >
+        <div className="shell">
+          <div className="grid md:grid-cols-12">
+            <div className="flex items-center justify-between gap-4 border-b border-line py-3 md:col-span-3 md:flex-col md:items-start md:justify-center md:border-r md:border-b-0 md:py-6 md:pr-7">
+              <span className="label inline-flex items-center gap-2 text-lime">
+                <span className="inline-block size-1.5 animate-pulse rounded-full bg-lime" />
+                REALTIME SCOPE
+              </span>
+              <p className="text-right text-[12.5px] leading-relaxed text-muted md:text-left">
+                点击页面任意声音，
+                <br className="hidden md:block" />
+                波形随即亮起。
+              </p>
             </div>
-          ))}
+            <div className="relative overflow-hidden bg-ink-2/60 md:col-span-9">
+              <Scope className="h-32 md:h-44" />
+              <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between font-mono text-[9px] tracking-[0.14em] text-muted-2 sm:inset-x-6">
+                <span>48 kHz</span>
+                <span>STEREO · LIVE</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <div className="border-t border-line bg-ink-2/40">
+          <div className="shell">
+            <dl className="grid grid-cols-2 gap-px bg-line md:grid-cols-5">
+              {HERO_STATS.map((s, i) => (
+                <Reveal
+                  key={s.label}
+                  delay={i * 0.04}
+                  className={`flex items-baseline gap-2.5 bg-ink px-3 py-4 md:flex-col md:items-start md:gap-1.5 md:px-5 md:py-6 ${
+                    i === HERO_STATS.length - 1 ? "col-span-2 md:col-span-1" : ""
+                  }`}
+                >
+                  <dt className="order-2 text-[12px] leading-snug text-muted md:order-1 md:text-[12.5px]">
+                    {s.label}
+                  </dt>
+                  <dd className="tnum order-1 font-serif text-[1.9rem] leading-none font-black text-paper md:order-2 md:mt-1 md:text-[2.4rem]">
+                    {s.value}
+                  </dd>
+                </Reveal>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </motion.div>
     </section>
   );
 }

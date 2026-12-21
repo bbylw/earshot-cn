@@ -562,6 +562,11 @@
     scrollbar-width: thin;
     scrollbar-color: rgba(236, 231, 218, 0.25) transparent;
   }
+
+  #make :focus-visible,
+  #honesty :focus-visible {
+    outline-color: #11110e;
+  }
 }
 
 @media (max-width: 640px) {

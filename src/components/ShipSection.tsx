@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Layers, Package, ScrollText, Volume1 } from "lucide-react";
+import { Package, ScrollText, Volume1 } from "lucide-react";
 import { INSTALL_TABS, SETS } from "../data/site";
 import { CopyButton, Reveal, SectionHead } from "./ui";
 
@@ -41,10 +41,10 @@ export function ShipSection() {
   };
 
   return (
-    <section id="install" className="border-t border-line bg-ink-2/40 py-24 md:py-32">
+    <section id="install" className="border-t border-line bg-ink-2/40 py-20 md:py-28">
       <div className="shell">
         <SectionHead
-          no="07"
+          no="06"
           en="SHIP · 交付与安装"
           title={
             <>
@@ -55,59 +55,24 @@ export function ShipSection() {
           }
           lead={
             <>
-              一个界面、一款游戏、一部影片需要的不是一条音效，而是一整套互相协调的声音。earshot
-              用一次调用做出整组，附带清单，可以直接放进项目； 也可以用 JSON 规格只做指定的那几条。
+              装上两个智能体技能，或一次性做出整组声音。earshot
+              用一次调用做出互相协调的一整套，附带清单，可以直接放进项目；也可以用 JSON
+              规格只做指定的那几条。
             </>
           }
         />
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {SETS.map((s, i) => (
-            <Reveal key={s.id} delay={i * 0.05} className="h-full">
-              <article className="panel flex h-full flex-col p-5 transition-colors hover:border-lime/40">
-                <div className="flex items-center justify-between">
-                  <code className="rounded-md border border-line bg-ink/60 px-2 py-0.5 font-mono text-[12px] text-lime">
-                    --set {s.id}
-                  </code>
-                  <span className="tnum font-serif text-[2.6rem] leading-none font-black text-paper">
-                    {s.count}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-serif text-[1.3rem] font-black text-paper">{s.zh}套装</h3>
-                <p className="mt-2 flex-1 text-[13px] leading-[1.85] text-muted">{s.desc}</p>
-                <p className="mt-4 border-t border-line pt-3 font-mono text-[10.5px] leading-relaxed text-muted-2">
-                  {s.items}
-                </p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {FORMAT_NOTES.map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.05}>
-              <div className="flex h-full gap-3 rounded-xl border border-line bg-panel/60 p-4">
-                <f.icon className="mt-0.5 size-4 shrink-0 text-lime" />
-                <div>
-                  <h4 className="text-[13.5px] font-medium text-paper">{f.title}</h4>
-                  <p className="mt-1.5 text-[12.5px] leading-[1.85] text-muted">{f.body}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={0.06} className="mt-10">
-          <div className="panel overflow-hidden">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 md:px-5">
-              <Layers className="size-3.5 text-lime" />
-              <span className="label text-muted">安装 · 从零到第一声</span>
+        <Reveal>
+          <div className="overflow-hidden rounded-[1.5rem] border border-lime/35 bg-panel shadow-[0_36px_90px_-50px_rgba(215,255,62,0.35)]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3.5 md:px-6">
+              <span className="size-2 rounded-full bg-lime" />
+              <span className="label text-paper/85">安装 · 从零到第一声</span>
               <span className="ml-auto font-mono text-[10px] text-muted-2">
                 Python 3.10+ · CPU only
               </span>
             </div>
             <div
-              className="flex gap-1.5 overflow-x-auto border-b border-line px-4 py-3 no-scrollbar md:px-5"
+              className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-line px-4 py-3 md:flex-wrap md:px-6"
               role="tablist"
               aria-label="安装方式"
               onKeyDown={onTabKey}
@@ -132,26 +97,74 @@ export function ShipSection() {
               id="install-panel"
               role="tabpanel"
               aria-labelledby={`install-tab-${tab}`}
-              className="bg-ink/70 px-4 py-5 md:px-6 md:py-6"
+              className="bg-ink/75 px-4 py-6 md:px-6 md:py-7"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <pre className="code-scroll min-w-0 flex-1 overflow-x-auto font-mono text-[11.5px] leading-[1.95] whitespace-pre-wrap break-words text-paper/85 md:text-[12.5px]">
                   {current.code}
                 </pre>
-                <CopyButton text={current.code} label="复制命令" className="shrink-0" />
+                <CopyButton
+                  text={current.code}
+                  label="复制命令"
+                  className="self-start sm:shrink-0"
+                />
               </div>
             </div>
             <div className="border-t border-line px-4 py-4 md:px-6">
-              <p className="max-w-4xl text-[13px] leading-[1.9] text-muted">{current.note}</p>
+              <p className="max-w-5xl text-[13px] leading-[1.9] text-muted">{current.note}</p>
+              <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted-2">
+                聆听模型另需约 2.2 GB 磁盘，装在 listen 附加包里。CLI、Python 包、MCP 服务器、Claude
+                Code 插件共用一个引擎。
+              </p>
             </div>
           </div>
         </Reveal>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[10.5px] text-muted-2">
-          <span>* 基础安装约 350 MB：numpy、scipy、soundfile、soxr、numba。</span>
-          <span>* 聆听模型另需约 2.2 GB 磁盘，装在 listen 附加包里。</span>
-          <span>* CLI、Python 包、MCP 服务器、Claude Code 插件，共用一个引擎。</span>
-        </div>
+        <Reveal delay={0.06} className="mt-12 md:mt-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+            <span className="label text-muted">一次调用，交付整套</span>
+            <span className="font-mono text-[10px] text-muted-2">--set · 4 组现成套件</span>
+          </div>
+          <div className="grid gap-x-10 md:grid-cols-2">
+            {SETS.map((s) => (
+              <article
+                key={s.id}
+                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5 border-b border-line py-4"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <code className="rounded-md border border-line bg-ink/60 px-2 py-0.5 font-mono text-[11.5px] text-lime">
+                    --set {s.id}
+                  </code>
+                  <h3 className="font-serif text-[1.2rem] font-black text-paper">{s.zh}套装</h3>
+                </div>
+                <span className="tnum font-serif text-[2rem] leading-none font-black text-paper">
+                  {s.count}
+                </span>
+                <p className="col-span-2 text-[13px] leading-[1.85] text-muted">{s.desc}</p>
+                <p className="col-span-2 pt-0.5 font-mono text-[10.5px] leading-relaxed text-muted-2">
+                  {s.items}
+                </p>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.08} className="mt-8">
+          <div className="border-t border-line">
+            {FORMAT_NOTES.map((f) => (
+              <div
+                key={f.title}
+                className="grid gap-2 border-b border-line py-4 sm:grid-cols-[7rem_1fr] sm:gap-5"
+              >
+                <div className="flex items-center gap-2 self-start">
+                  <f.icon className="size-3.5 shrink-0 text-lime" />
+                  <h4 className="text-[13px] font-medium text-paper">{f.title}</h4>
+                </div>
+                <p className="text-[12.5px] leading-[1.9] text-muted">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

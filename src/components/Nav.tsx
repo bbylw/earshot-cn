@@ -5,12 +5,12 @@ import { scrollToId, scrollToTop, setScrollLocked } from "../lib/scroll";
 import { GithubMark, WaveMark } from "./ui";
 
 const LINKS: { id: string; label: string; no: string; desc: string }[] = [
-  { id: "wall", label: "声音墙", no: "02", desc: "922 个可点击的声音点" },
-  { id: "make", label: "点单", no: "03", desc: "说出想要的声音" },
-  { id: "catalogue", label: "目录", no: "04", desc: "11 个抽屉与 922 个设计" },
-  { id: "build", label: "配方", no: "05", desc: "目录里没有的就现场拼" },
-  { id: "listen", label: "聆听", no: "06", desc: "十个问题，十条命令" },
-  { id: "install", label: "安装", no: "07", desc: "从零到第一声" },
+  { id: "wall", label: "声场", no: "01", desc: "922 个点，排成一片声场" },
+  { id: "make", label: "点单", no: "02", desc: "说人话，调八轴" },
+  { id: "build", label: "配方", no: "03", desc: "目录里没有的就现场造" },
+  { id: "listen", label: "聆听", no: "04", desc: "十条命令，两只耳朵" },
+  { id: "honesty", label: "边界", no: "05", desc: "它擅长什么，不擅长什么" },
+  { id: "install", label: "安装", no: "06", desc: "一条命令，从零到第一声" },
 ];
 
 function SoundToggle({ compact = false }: { compact?: boolean }) {
@@ -57,7 +57,7 @@ export function Nav() {
       // Scroll-spy: the section crossing 40% of the viewport wins.
       const marker = y + window.innerHeight * 0.38;
       let current = "top";
-      for (const id of ["top", ...LINKS.map((l) => l.id), "honesty"]) {
+      for (const id of ["top", ...LINKS.map((l) => l.id)]) {
         const el = document.getElementById(id);
         if (el && el.offsetTop <= marker) current = id;
       }

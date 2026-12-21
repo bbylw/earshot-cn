@@ -4,7 +4,6 @@ import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { SoundWall } from "./components/SoundWall";
 import { MakeSection } from "./components/MakeSection";
-import { Catalogue } from "./components/Catalogue";
 import { BuildSection } from "./components/BuildSection";
 import { ListenSection } from "./components/ListenSection";
 import { ShipSection } from "./components/ShipSection";
@@ -49,11 +48,10 @@ export default function App() {
         <Hero />
         <SoundWall />
         <MakeSection />
-        <Catalogue />
         <BuildSection />
         <ListenSection />
-        <ShipSection />
         <Honesty />
+        <ShipSection />
       </main>
       <Footer />
       <div className="grain" aria-hidden="true" />
