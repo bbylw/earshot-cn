@@ -2,8 +2,6 @@
 
 [![在 GitHub 上赞助 Leon Lin](https://raw.githubusercontent.com/Leonxlnx/earshot/main/.github/sponsor.svg)](https://github.com/sponsors/Leonxlnx)
 
-> 本文译自 [Leonxlnx/earshot 的 README](https://github.com/Leonxlnx/earshot/blob/main/README.md)（v1.0.0）。命令、参数与示例输出保留原文；文档与源码链接指向原仓库。
-
 earshot 为听不见声音的编程智能体制作音效。智能体用文字提出请求，earshot 从 922 个设计的目录中作答——其中大多数写实的设计，是把真实录过的声音用代码重建——并为最合适的那一个渲染出一个全新的版本。目录里没有的东西，回答会直截了当地说明，然后 `earshot build` 用录音部件把它拼出来：智能体用文字点名各个部件，earshot 为每个部件找到一段录音，把它们排成一份配方，再用自己的耳朵（一个聆听模型）去听结果，说出它有多贴合、还差在哪里。earshot 也能听任何声音文件，并用文字和数字把它描述出来。
 
 它是为 Claude Code 这类编写界面、游戏和影片代码的智能体，以及与它们共事的人而做的。它以命令行、Python 包、MCP 服务器和 Claude Code 插件的形式运行在你自己电脑的 CPU 上，它做出的每一个声音都归你使用。
